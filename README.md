@@ -34,6 +34,23 @@ No public calculation function may return approximate production output. A funct
 
 Read `docs/POLICIES_AND_NOTICES.md`, `CONTRIBUTING.md`, and `docs/STATUS_AND_DESIGN.md` before adding implementation code.
 
+## Native API and reference validation
+
+The current native headers expose **225 public `jme_*` functions** and **478 public `JME_*` constants**. Two additional header names are include guards, not public constants. The PHP and Python bindings target the same native surface; the Dart/Flutter binding exposes the same API through FFI.
+
+The project does not claim one universal precision figure. The documented reference fixtures report these maxima for specific calculation families:
+
+| Validation family | Reference fixture set | Maximum residual |
+|---|---:|---:|
+| Apparent places | 130 places | 0.0087 mas |
+| Fixed-star positions | 5 frames | 0.0004 mas |
+| Rise/set/transit | 320 events | 0.16 ms |
+| Lunar occultations | 27 local and 8 global cases | 0.08 ms local; 7.9 ms global |
+| House geometry | 2,354 + 936 sets | 2.3×10⁻¹³°; 3×10⁻¹⁴ sector |
+| VSOP87A | 90 official check epochs | 5×10⁻¹¹ au |
+
+These figures describe the named fixture sets, not every model, body, date range, or engine. Moshier, VSOP87, ELP2000, and Meeus each have their own documented implementation and validation scope; some analytical-family precision certification remains ongoing. See [Accuracy](docs/ACCURACY.md), [API Reference](docs/API_REFERENCE.md), and [Validation and Coverage](docs/VALIDATION_AND_COVERAGE.md) for full qualifications and current status.
+
 ## Build
 
 ```bash
