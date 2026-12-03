@@ -25,7 +25,7 @@
         <title>JPL Moshier Ephemeris — C, PHP, Python, and Dart</title>
         <meta
             name="description"
-            content="Single API reference for JPL Moshier Ephemeris 2.0.1: the C library and the PHP, Python, and Dart bindings. 225 jme_* functions and 478 public JME_* constants."
+            content="Single API reference for JPL Moshier Ephemeris 2.0.2: the C library and the PHP, Python, and Dart bindings. 225 jme_* functions and 478 public JME_* constants."
         />
         <meta name="author" content="Jayesh Mepani" />
         <meta name="robots" content="index, follow" />
@@ -51,7 +51,7 @@
                         "@type": "SoftwareSourceCode",
                         "@id": "https://jayeshmepani.github.io/jpl-ephemeris/#software",
                         "name": "JPL Moshier Ephemeris",
-                        "softwareVersion": "2.0.1",
+                        "softwareVersion": "2.0.2",
                         "codeRepository": "https://github.com/jayeshmepani/jpl-ephemeris",
                         "url": "https://jayeshmepani.github.io/jpl-ephemeris/",
                         "description": "C ephemeris library with PHP, Python, and Dart bindings. JPL kernels through CALCEPH, plus Moshier and VSOP87/ELP2000/Meeus analytical engines.",
@@ -70,7 +70,7 @@
                         "@type": "TechArticle",
                         "@id": "https://jayeshmepani.github.io/jpl-ephemeris/#article",
                         "name": "JPL Moshier Ephemeris API Reference",
-                        "headline": "C, PHP, Python, and Dart documentation for JME 2.0.1",
+                        "headline": "C, PHP, Python, and Dart documentation for JME 2.0.2",
                         "url": "https://jayeshmepani.github.io/jpl-ephemeris/",
                         "inLanguage": "en",
                         "about": {
@@ -147,7 +147,7 @@
                 <div class="sidebar-header">
                     <a href="#introduction" class="logo" aria-label="JPL Moshier Ephemeris - go to introduction">
                         <span class="logo-icon" aria-hidden="true">JME</span>
-                        <span class="logo-text">JME 2.0.1</span>
+                        <span class="logo-text">JME 2.0.2</span>
                     </a>
                     <button type="button" class="sidebar-close" id="sidebarClose">Close</button>
                 </div>
@@ -326,7 +326,7 @@
                     <button class="sidebar-toggle" id="mobileSidebarToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
                         <span class="hamburger" aria-hidden="true"></span>
                     </button>
-                    <span class="mobile-logo">JME 2.0.1</span>
+                    <span class="mobile-logo">JME 2.0.2</span>
                     <button type="button" class="mobile-search-btn" id="mobileSearchOpen">Search</button>
                     <button class="mobile-theme-btn" id="mobileThemeToggle" aria-label="Switch to dark theme" aria-pressed="false">
                         <span class="theme-icon light" aria-hidden="true">Light</span>
@@ -337,7 +337,7 @@
                     <div class="content-wrapper">
                         <section id="introduction" class="content-section hero-section" data-toc-title="Overview">
                             <div class="hero-copy">
-                                <div class="eyebrow">C library · PHP · Python · Dart · v2.0.1</div>
+                                <div class="eyebrow">C library · PHP · Python · Dart · v2.0.2</div>
                                 <h1>JPL Moshier Ephemeris</h1>
                                 <p class="lead">
                                     One reference for the native JME C library and the three language bindings. Every binding calls the same
@@ -678,7 +678,7 @@ jme.configureEngine('AUTO');</code></pre>
                             <div class="section-head">
                                 <p class="section-kicker">Start</p>
                                 <h2>Runtimes and Kernels</h2>
-                                <p>This C release is 2.0.1. Each language binding must load a shared library built from the matching C release; rebuild it when the C sources change.</p>
+                                <p>This C release is 2.0.2. Each language binding must load a shared library built from the matching C release; rebuild it when the C sources change.</p>
                             </div>
                             <div class="callout callout-warning">
                                 <strong>Kernels are separate.</strong>
@@ -802,7 +802,7 @@ jme_set_jpl_file("/path/to/de440s.bsp");</code></pre>
                                     , the same language as ISO/IEC 9899:2018). CMake 3.21 or newer.
                                     <code>JME_VERSION</code>
                                     is
-                                    <code>2.0.1</code>
+                                    <code>2.0.2</code>
                                     .
                                     <code>JME_VERSION_ID</code>
                                     stays
@@ -3549,7 +3549,7 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                     </p>
                                     <p class="method-where">
                                         <span class="field-label">Where it fits</span>
-                                        Any program, before you trust a result. This release's string is 2.0.1.
+                                        Any program, before you trust a result. This release's string is 2.0.2.
                                     </p>
                                     <div class="method-signature">
                                         <span class="field-label">Call</span>
@@ -10440,7 +10440,7 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                     <p class="group-kicker">Function group</p>
                                     <h3 id="group-added-in-1-1-0">Added in 1.1.0</h3>
                                     <p class="group-when">
-                                        These entered in 1.1.0 and stay in 2.0.1. Use them when you need an explicit time scale, a mean or true ayanamsa, Gauquelin sectors, polar motion, or a checked
+                                        These entered in 1.1.0 and stay in 2.0.2. Use them when you need an explicit time scale, a mean or true ayanamsa, Gauquelin sectors, polar motion, or a checked
                                         setter.
                                     </p>
                                 </header>
@@ -14163,8 +14163,8 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                         </tr>
                                         <tr>
                                             <td><code>JME_VERSION</code></td>
-                                            <td><code>2.0.1</code></td>
-                                            <td>Version string of this library. jme_version copies it. This release is 2.0.1.</td>
+                                            <td><code>2.0.2</code></td>
+                                            <td>Version string of this library. jme_version copies it. This release is 2.0.2.</td>
                                         </tr>
                                         <tr>
                                             <td><code>JME_AU_KM</code></td>

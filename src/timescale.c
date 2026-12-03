@@ -125,13 +125,39 @@ static int ts_tai_to_utc(double a1, double a2, double *u1o, double *u2o, char *e
     int big1 = fabs(a1) >= fabs(a2);
     double b1 = big1 ? a1 : a2, b2 = big1 ? a2 : a1;
     double u1 = b1, u2 = b2, g1, g2;
+    double until, last;
     int i;
+
+    /*
+     * The first guess is the TAI instant. TAI is ahead of UTC by the last
+     * known offset, so the final seconds of the covered UTC day already have
+     * a TAI date on the following midnight, which is outside the table. Step
+     * that guess back by one second more than the last known offset and let
+     * the iteration finish on the covered day. A UTC date after the table
+     * still fails ts_utc_to_tai. Nothing past the table is extrapolated.
+     */
+    if (ts_utc_to_tai(u1, u2, &g1, &g2, error) != JME_OK) {
+        if (jme_leap_second_table_info(&until, &last, 0) != JME_OK || !(last > 0.0)) {
+            return JME_ERR;
+        }
+        u2 -= (last + 1.0) / TS_DAYSEC;
+        if (error != 0) {
+            error[0] = '\0';
+        }
+    }
     for (i = 0; i < 3; i++) {
         if (ts_utc_to_tai(u1, u2, &g1, &g2, error) != JME_OK) {
             return JME_ERR;
         }
         u2 += b1 - g1;
         u2 += b2 - g2;
+    }
+    if (ts_utc_to_tai(u1, u2, &g1, &g2, error) != JME_OK) {
+        return JME_ERR;
+    }
+    if (fabs((b1 - g1) + (b2 - g2)) * TS_DAYSEC > 1.0e-6) {
+        jme_set_error(error, "TAI-to-UTC iteration did not converge");
+        return JME_ERR;
     }
     if (big1) {
         *u1o = u1;

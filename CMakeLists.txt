@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(jme
-    VERSION 2.0.1
+    VERSION 2.0.2
     DESCRIPTION "Independent JPL/Moshier ephemeris engine in C"
     LANGUAGES C
 )

@@ -407,6 +407,91 @@ int main(void)
             fabs(pair_difference_seconds(until - 1.0, 0.5, o1, o2)) > 1.0e-6) {
             return fail("last covered UTC day did not round-trip through TT", error);
         }
+        /*
+         * TAI is 37 s ahead of UTC, so 23:59:23 through 23:59:59 UTC have a
+         * TAI date of 2027-07-01. The return trip must still land on June 30.
+         * 23:59:22 stays on June 30 in TAI. 2027-07-01 00:00:00 UTC does not.
+         */
+        {
+            static const double late_seconds[] = {86362.0, 86363.0, 86399.0};
+            int late_index;
+
+            for (late_index = 0; late_index < 3; late_index++) {
+                double fraction = late_seconds[late_index] / JME_SECONDS_PER_DAY;
+                double back1, back2;
+
+                if (jme_time_scale_convert(
+                        until - 1.0,
+                        fraction,
+                        JME_TIME_SCALE_UTC,
+                        JME_TIME_SCALE_TT,
+                        &o1,
+                        &o2,
+                        error
+                    ) != JME_OK ||
+                    fabs(pair_difference_seconds(until - 1.0, fraction, o1, o2) - 69.184) >
+                        1.0e-6) {
+                    return fail("late second on the last covered UTC day was not converted", error);
+                }
+                if (jme_time_scale_convert(
+                        o1,
+                        o2,
+                        JME_TIME_SCALE_TT,
+                        JME_TIME_SCALE_UTC,
+                        &back1,
+                        &back2,
+                        error
+                    ) != JME_OK ||
+                    fabs(pair_difference_seconds(until - 1.0, fraction, back1, back2)) > 1.0e-6) {
+                    return fail(
+                        "late second on the last covered UTC day did not round-trip through TT",
+                        error
+                    );
+                }
+                if (jme_time_scale_convert(
+                        until - 1.0,
+                        fraction,
+                        JME_TIME_SCALE_UTC,
+                        JME_TIME_SCALE_TAI,
+                        &o1,
+                        &o2,
+                        error
+                    ) != JME_OK ||
+                    fabs(pair_difference_seconds(until - 1.0, fraction, o1, o2) - 37.0) > 1.0e-6) {
+                    return fail(
+                        "late second on the last covered UTC day was not converted to TAI",
+                        error
+                    );
+                }
+                if (jme_time_scale_convert(
+                        o1,
+                        o2,
+                        JME_TIME_SCALE_TAI,
+                        JME_TIME_SCALE_UTC,
+                        &back1,
+                        &back2,
+                        error
+                    ) != JME_OK ||
+                    fabs(pair_difference_seconds(until - 1.0, fraction, back1, back2)) > 1.0e-6) {
+                    return fail(
+                        "late second on the last covered UTC day did not round-trip through TAI",
+                        error
+                    );
+                }
+            }
+        }
+        if (jme_time_scale_convert(
+                until,
+                0.0,
+                JME_TIME_SCALE_UTC,
+                JME_TIME_SCALE_TT,
+                &o1,
+                &o2,
+                error
+            ) != JME_ERR ||
+            !isnan(o1)) {
+            return fail("midnight after the last covered UTC day was converted", error);
+        }
         if (jme_time_scale_convert(
                 until,
                 0.25,

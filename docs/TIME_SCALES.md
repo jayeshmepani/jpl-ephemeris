@@ -131,6 +131,8 @@ On the last covered day the next midnight is outside the table, so
 announced for the end of that day, and the call keeps the offset already
 known for the day. For 2027-06-30 that is $\mathrm{TAI} - \mathrm{UTC} = 37\thinspace \mathrm{s}$
 and a day of $86400\thinspace \mathrm{s}$, so $\mathrm{TT} = \mathrm{UTC} + 69.184\thinspace \mathrm{s}$.
+A TAI instant up to that offset past the final midnight converts back onto
+this UTC day. The following UTC midnight still returns `JME_ERR`.
 The calendar UTC entry points (`jme_jpl_*_utc`) accept the same clock times
 and reject second 60 unless a leap second is in the table.
 `jme_utc_to_jd` and `jme_julian_day` do not consult the table.
