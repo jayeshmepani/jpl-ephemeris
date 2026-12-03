@@ -172,7 +172,7 @@ static int placidus_dsa(double ra, double tan_lat, double tan_eps, double *dsa)
     return JME_OK;
 }
 
-static int placidus_cusp(double ramc, double lat, double eps, double fraction, double *longitude)
+static int placidus_offset(double ramc, double lat, double eps, double fraction, double *offset)
 {
     double tan_lat = tan(lat * JME_DEG_TO_RAD);
     double tan_eps = tan(eps * JME_DEG_TO_RAD);
@@ -181,7 +181,7 @@ static int placidus_cusp(double ramc, double lat, double eps, double fraction, d
     double dsa;
     int i;
 
-    if (longitude == 0 || fraction == 0.0 || !(fraction > -1.0 && fraction < 1.0)) {
+    if (offset == 0 || fraction == 0.0 || !(fraction > -1.0 && fraction < 1.0)) {
         return JME_ERR;
     }
     for (i = 0; i < 200 && hi - lo > 0.0; i++) {
@@ -202,7 +202,18 @@ static int placidus_cusp(double ramc, double lat, double eps, double fraction, d
         placidus_dsa(ramc + hi, tan_lat, tan_eps, &dsa) != JME_OK) {
         return JME_ERR;
     }
-    *longitude = ecliptic_longitude_from_ra(jme_degree_normalize(ramc + 0.5 * (lo + hi)), eps);
+    *offset = 0.5 * (lo + hi);
+    return JME_OK;
+}
+
+static int placidus_cusp(double ramc, double lat, double eps, double fraction, double *longitude)
+{
+    double offset;
+
+    if (longitude == 0 || placidus_offset(ramc, lat, eps, fraction, &offset) != JME_OK) {
+        return JME_ERR;
+    }
+    *longitude = ecliptic_longitude_from_ra(jme_degree_normalize(ramc + offset), eps);
     return JME_OK;
 }
 
@@ -1309,6 +1320,395 @@ jme_house_pos(double armc, double geo_lat, double eps, int house_system, double 
     return 0.0;
 }
 
+/*
+ * d(atan2(y, x)) / d(parameter), in degrees. dy and dx are derivatives of
+ * y and x with respect to that same parameter.
+ */
+static double datan2_per_param(double y, double x, double dy, double dx)
+{
+    double norm2 = x * x + y * y;
+
+    if (!(norm2 > 0.0) || !isfinite(dy) || !isfinite(dx)) {
+        return NAN;
+    }
+    return (x * dy - y * dx) / norm2 * JME_RAD_TO_DEG;
+}
+
+/* d(ecliptic longitude)/d(right ascension in degrees), obliquity held fixed.
+ * Same projection as ecliptic_longitude_from_ra(). */
+static double ecliptic_longitude_per_ra(double ra, double eps)
+{
+    double r = ra * JME_DEG_TO_RAD;
+    double ceps = cos(eps * JME_DEG_TO_RAD);
+    double y = sin(r);
+    double x = cos(r) * ceps;
+
+    return datan2_per_param(y, x, cos(r) * JME_DEG_TO_RAD, -sin(r) * ceps * JME_DEG_TO_RAD);
+}
+
+/* d(right ascension)/d(ecliptic longitude in degrees), obliquity held fixed.
+ * Same projection as right_ascension_from_ecliptic_longitude(). */
+static double right_ascension_per_ecliptic_longitude(double lon, double eps)
+{
+    double l = lon * JME_DEG_TO_RAD;
+    double ceps = cos(eps * JME_DEG_TO_RAD);
+    double y = sin(l) * ceps;
+    double x = cos(l);
+
+    return datan2_per_param(y, x, cos(l) * ceps * JME_DEG_TO_RAD, -sin(l) * JME_DEG_TO_RAD);
+}
+
+/* d(Morinus longitude)/d(right ascension in degrees). The equator point is
+ * tan(lambda) = sin(alpha) cos(eps) / cos(alpha), as in the Morinus case of
+ * fill_house_cusps_from_angles(). */
+static double morinus_longitude_per_ra(double ra, double eps)
+{
+    double a = ra * JME_DEG_TO_RAD;
+    double ceps = cos(eps * JME_DEG_TO_RAD);
+    double y = sin(a) * ceps;
+    double x = cos(a);
+
+    return datan2_per_param(y, x, cos(a) * ceps * JME_DEG_TO_RAD, -sin(a) * JME_DEG_TO_RAD);
+}
+
+/* d(Regiomontanus cusp)/d(RAMC in degrees). The pole term sin(offset) does
+ * not depend on RAMC, matching regiomontanus_cusp(). */
+static double regiomontanus_per_ramc(double ramc, double lat, double eps, double house_offset)
+{
+    double ram_p = (ramc + house_offset) * JME_DEG_TO_RAD;
+    double e = eps * JME_DEG_TO_RAD;
+    double ceps = cos(e);
+    double num;
+    double den;
+
+    if (!(fabs(ceps) > 0.0)) {
+        return NAN;
+    }
+    num = sin(ram_p) / ceps;
+    den = cos(ram_p) - tan(e) * tan(lat * JME_DEG_TO_RAD) * sin(house_offset * JME_DEG_TO_RAD);
+    return datan2_per_param(
+        num,
+        den,
+        cos(ram_p) / ceps * JME_DEG_TO_RAD,
+        -sin(ram_p) * JME_DEG_TO_RAD
+    );
+}
+
+/*
+ * Longitude rate of one Placidus semi-arc solution. x = fraction * DSA(RAMC + x),
+ * so d(RA)/d(RAMC) = 1 / (1 - fraction * d(DSA)/d(RA)). The longitude rate
+ * then follows ecliptic_longitude_from_ra(). Adding 180 degrees, as cusps 2,
+ * 3, 5, 6, 8 and 9 do, does not change the rate.
+ */
+static int placidus_longitude_rate(
+    double ramc,
+    double lat,
+    double eps,
+    double fraction,
+    double ramc_rate,
+    double aya_rate,
+    double *rate
+)
+{
+    double offset;
+    double ra;
+    double arg;
+    double slope;
+    double denom;
+    double tan_lat = tan(lat * JME_DEG_TO_RAD);
+    double tan_eps = tan(eps * JME_DEG_TO_RAD);
+    double value;
+
+    if (placidus_offset(ramc, lat, eps, fraction, &offset) != JME_OK) {
+        return JME_ERR;
+    }
+    ra = ramc + offset;
+    arg = -sin(ra * JME_DEG_TO_RAD) * tan_lat * tan_eps;
+    if (!(arg > -1.0 && arg < 1.0)) {
+        return JME_ERR;
+    }
+    slope = cos(ra * JME_DEG_TO_RAD) * tan_lat * tan_eps / sqrt(1.0 - arg * arg);
+    denom = 1.0 - fraction * slope;
+    if (!(fabs(denom) > 1.0e-8) || !isfinite(slope)) {
+        return JME_ERR;
+    }
+    value = ecliptic_longitude_per_ra(ra, eps) * (ramc_rate / denom) - aya_rate;
+    if (!isfinite(value)) {
+        return JME_ERR;
+    }
+    *rate = value;
+    return JME_OK;
+}
+
+static int ecliptic_rate_from_ra(double ra, double eps, double ra_rate, double aya_rate, double *rate)
+{
+    double value = ecliptic_longitude_per_ra(ra, eps) * ra_rate - aya_rate;
+
+    if (!isfinite(value)) {
+        return JME_ERR;
+    }
+    *rate = value;
+    return JME_OK;
+}
+
+/*
+ * Cusp rates for the systems whose longitudes are an explicit formula of the
+ * Ascendant, MC, RAMC, latitude and obliquity in fill_house_cusps_from_angles().
+ * Rates are in the caller's unit (degrees per day, or degrees per degree of
+ * RAMC). asc_rate and mc_rate are the rates of the angles already returned to
+ * the caller, sidereal reduction included. aya_rate is the ayanamsa rate in
+ * that same unit, or 0 when the result is tropical. RAMC and obliquity are
+ * not reduced.
+ *
+ * Returns JME_OK after writing cusps_speed[0..12]. Returns JME_ERR when this
+ * system has no closed form, or when a denominator of the derivative vanishes.
+ * The caller then keeps the five-point difference. Whole-sign cusps are 0
+ * between tropical sign boundaries and -aya_rate in a sidereal frame. Exactly
+ * on a tropical sign boundary that rate does not exist and is written as NaN.
+ */
+static int closed_form_cusp_rates(
+    int house_system,
+    double ramc,
+    double lat,
+    double eps,
+    double asc_rate,
+    double mc_rate,
+    double ramc_rate,
+    double aya_rate,
+    double *cusps_speed
+)
+{
+    double tropical[10];
+    double out[13];
+    int system = normalize_house_system(house_system);
+    int i;
+
+    if (cusps_speed == 0 || !isfinite(ramc) || !isfinite(lat) || !isfinite(eps) ||
+        !isfinite(asc_rate) || !isfinite(mc_rate) || !isfinite(ramc_rate) || !isfinite(aya_rate)) {
+        return JME_ERR;
+    }
+
+    calc_ascmc(ramc, lat, eps, tropical);
+    out[0] = 0.0;
+
+    switch (system) {
+    case 'E':
+    case 'V':
+        for (i = 1; i <= 12; i++) {
+            out[i] = asc_rate;
+        }
+        break;
+    case 'W': {
+        double asc = tropical[0];
+        double into_sign = asc - floor(asc / 30.0) * 30.0;
+
+        if (into_sign == 0.0) {
+            cusps_speed[0] = 0.0;
+            for (i = 1; i <= 12; i++) {
+                cusps_speed[i] = NAN;
+            }
+            return JME_OK;
+        }
+        for (i = 1; i <= 12; i++) {
+            out[i] = aya_rate == 0.0 ? 0.0 : -aya_rate;
+        }
+        break;
+    }
+    case 'O': {
+        double ascendant_rate = asc_rate;
+        double midheaven_rate = mc_rate;
+
+        out[1] = ascendant_rate;
+        out[2] = (2.0 * ascendant_rate + midheaven_rate) / 3.0;
+        out[3] = (ascendant_rate + 2.0 * midheaven_rate) / 3.0;
+        out[4] = midheaven_rate;
+        out[5] = (2.0 * midheaven_rate + ascendant_rate) / 3.0;
+        out[6] = (midheaven_rate + 2.0 * ascendant_rate) / 3.0;
+        out[7] = ascendant_rate;
+        out[8] = (2.0 * ascendant_rate + midheaven_rate) / 3.0;
+        out[9] = (ascendant_rate + 2.0 * midheaven_rate) / 3.0;
+        out[10] = midheaven_rate;
+        out[11] = (2.0 * midheaven_rate + ascendant_rate) / 3.0;
+        out[12] = (midheaven_rate + 2.0 * ascendant_rate) / 3.0;
+        break;
+    }
+    case 'X':
+        for (i = 1; i <= 12; i++) {
+            double ra;
+            double value;
+
+            if (i == 10) {
+                out[i] = mc_rate;
+                continue;
+            }
+            ra = ramc + (double)((i + 2) % 12) * 30.0;
+            value = ecliptic_longitude_per_ra(ra, eps) * ramc_rate - aya_rate;
+            if (!isfinite(value)) {
+                return JME_ERR;
+            }
+            out[i] = value;
+        }
+        break;
+    case 'M':
+        for (i = 1; i <= 12; i++) {
+            double ra = ramc + (double)((i + 2) % 12) * 30.0;
+            double value = morinus_longitude_per_ra(ra, eps) * ramc_rate - aya_rate;
+
+            if (!isfinite(value)) {
+                return JME_ERR;
+            }
+            out[i] = value;
+        }
+        break;
+    case 'P': {
+        double rate_11;
+        double rate_12;
+        double rate_2;
+        double rate_3;
+
+        if (placidus_longitude_rate(ramc, lat, eps, 1.0 / 3.0, ramc_rate, aya_rate, &rate_11) !=
+                JME_OK ||
+            placidus_longitude_rate(ramc, lat, eps, 2.0 / 3.0, ramc_rate, aya_rate, &rate_12) !=
+                JME_OK ||
+            placidus_longitude_rate(ramc, lat, eps, -2.0 / 3.0, ramc_rate, aya_rate, &rate_2) !=
+                JME_OK ||
+            placidus_longitude_rate(ramc, lat, eps, -1.0 / 3.0, ramc_rate, aya_rate, &rate_3) !=
+                JME_OK) {
+            return JME_ERR;
+        }
+        out[1] = asc_rate;
+        out[2] = rate_2;
+        out[3] = rate_3;
+        out[4] = mc_rate;
+        out[5] = rate_11;
+        out[6] = rate_12;
+        out[7] = asc_rate;
+        out[8] = rate_2;
+        out[9] = rate_3;
+        out[10] = mc_rate;
+        out[11] = rate_11;
+        out[12] = rate_12;
+        break;
+    }
+    case 'R':
+        for (i = 1; i <= 12; i++) {
+            double house_offset;
+            double value;
+
+            if (i == 1 || i == 7) {
+                out[i] = asc_rate;
+                continue;
+            }
+            if (i == 4 || i == 10) {
+                out[i] = mc_rate;
+                continue;
+            }
+            if (i == 11) {
+                house_offset = 30.0;
+            } else if (i == 12) {
+                house_offset = 60.0;
+            } else if (i == 2) {
+                house_offset = 120.0;
+            } else if (i == 3) {
+                house_offset = 150.0;
+            } else if (i == 5) {
+                house_offset = 210.0;
+            } else if (i == 6) {
+                house_offset = 240.0;
+            } else if (i == 8) {
+                house_offset = 300.0;
+            } else {
+                house_offset = 330.0;
+            }
+            value = regiomontanus_per_ramc(ramc, lat, eps, house_offset) * ramc_rate - aya_rate;
+            if (!isfinite(value)) {
+                return JME_ERR;
+            }
+            out[i] = value;
+        }
+        break;
+    case 'B': {
+        double asc = tropical[0];
+        double tropical_asc_rate = asc_rate + aya_rate;
+        double asc_ra = right_ascension_from_ecliptic_longitude(asc, eps);
+        double desc_ra = jme_degree_normalize(asc_ra + 180.0);
+        double ic_ra = jme_degree_normalize(ramc + 180.0);
+        double asc_ra_per_lon = right_ascension_per_ecliptic_longitude(asc, eps);
+        double asc_ra_rate = asc_ra_per_lon * tropical_asc_rate;
+        double ic_ra_rate = ramc_rate;
+        double desc_ra_rate = asc_ra_rate;
+        double q1 = jme_degrees_difference(ic_ra, asc_ra) / 3.0;
+        double q2 = jme_degrees_difference(desc_ra, ic_ra) / 3.0;
+        double q3 = jme_degrees_difference(ramc, desc_ra) / 3.0;
+        double q4 = jme_degrees_difference(asc_ra, ramc) / 3.0;
+        double q1_rate = (ic_ra_rate - asc_ra_rate) / 3.0;
+        double q2_rate = (desc_ra_rate - ic_ra_rate) / 3.0;
+        double q3_rate = (ramc_rate - desc_ra_rate) / 3.0;
+        double q4_rate = (asc_ra_rate - ramc_rate) / 3.0;
+
+        if (!isfinite(asc_ra_rate)) {
+            return JME_ERR;
+        }
+        out[1] = asc_rate;
+        out[4] = mc_rate;
+        out[7] = asc_rate;
+        out[10] = mc_rate;
+        if (ecliptic_rate_from_ra(asc_ra + q1, eps, asc_ra_rate + q1_rate, aya_rate, &out[2]) !=
+                JME_OK ||
+            ecliptic_rate_from_ra(
+                asc_ra + 2.0 * q1,
+                eps,
+                asc_ra_rate + 2.0 * q1_rate,
+                aya_rate,
+                &out[3]
+            ) != JME_OK ||
+            ecliptic_rate_from_ra(ic_ra + q2, eps, ic_ra_rate + q2_rate, aya_rate, &out[5]) !=
+                JME_OK ||
+            ecliptic_rate_from_ra(
+                ic_ra + 2.0 * q2,
+                eps,
+                ic_ra_rate + 2.0 * q2_rate,
+                aya_rate,
+                &out[6]
+            ) != JME_OK ||
+            ecliptic_rate_from_ra(desc_ra + q3, eps, desc_ra_rate + q3_rate, aya_rate, &out[8]) !=
+                JME_OK ||
+            ecliptic_rate_from_ra(
+                desc_ra + 2.0 * q3,
+                eps,
+                desc_ra_rate + 2.0 * q3_rate,
+                aya_rate,
+                &out[9]
+            ) != JME_OK ||
+            ecliptic_rate_from_ra(ramc + q4, eps, ramc_rate + q4_rate, aya_rate, &out[11]) !=
+                JME_OK ||
+            ecliptic_rate_from_ra(
+                ramc + 2.0 * q4,
+                eps,
+                ramc_rate + 2.0 * q4_rate,
+                aya_rate,
+                &out[12]
+            ) != JME_OK) {
+            return JME_ERR;
+        }
+        break;
+    }
+    default:
+        return JME_ERR;
+    }
+
+    for (i = 1; i <= 12; i++) {
+        if (!isfinite(out[i])) {
+            return JME_ERR;
+        }
+    }
+    cusps_speed[0] = 0.0;
+    for (i = 1; i <= 12; i++) {
+        cusps_speed[i] = out[i];
+    }
+    return JME_OK;
+}
+
 int jme_houses_ex2(
     double jd_ut,
     int flags,
@@ -1321,9 +1721,15 @@ int jme_houses_ex2(
     double *ascmc_speed
 )
 {
-    /* Rates in degrees per day by the five-point central stencil
+    /* Angle rates, and cusp rates of the iterative systems, are degrees per
+     * day by the five-point central stencil
      * f' = [f(-2h) - 8 f(-h) + 8 f(h) - f(2h)] / (12 h), truncation O(h^4),
-     * h = 1e-3 d. Angle differences are unwrapped relative to the centre. */
+     * h = 1e-3 d. Angle differences are unwrapped relative to the centre.
+     * Equal, Vehlow, Whole Sign, Porphyry, Meridian, Morinus, Placidus,
+     * Regiomontanus and Alcabitius then replace the cusp stencil with the
+     * derivative of their cusp equation. A non-finite derivative keeps the
+     * stencil. */
+
     static const double step = 1.0e-3;
     static const double offs[4] = {-2.0, -1.0, 1.0, 2.0};
     static const double wts[4] = {1.0, -8.0, 8.0, -1.0};
@@ -1378,27 +1784,54 @@ int jme_houses_ex2(
             return JME_OK;
         }
     }
-    if (cusps_speed != 0) {
-        cusps_speed[0] = 0.0;
-        for (i = 1; i <= 12; i++) {
-            double acc = 0.0;
-            for (k = 0; k < 4; k++) {
-                acc += wts[k] * jme_degrees_difference_signed(sc[k][i], centre_cusps[i]);
+    {
+        double angle_rate[10];
+        double *angle_out = ascmc_speed != 0 ? ascmc_speed : angle_rate;
+        int angle_index;
+
+        if (cusps_speed != 0) {
+            cusps_speed[0] = 0.0;
+            for (i = 1; i <= 12; i++) {
+                double acc = 0.0;
+                for (k = 0; k < 4; k++) {
+                    acc += wts[k] * jme_degrees_difference_signed(sc[k][i], centre_cusps[i]);
+                }
+                cusps_speed[i] = acc / (12.0 * step);
             }
-            cusps_speed[i] = acc / (12.0 * step);
         }
-    }
-    if (ascmc_speed != 0) {
-        for (i = 0; i < 10; i++) {
+        for (angle_index = 0; angle_index < 10; angle_index++) {
             double acc = 0.0;
             for (k = 0; k < 4; k++) {
-                if (i == 7 || i == 9) {
-                    acc += wts[k] * (sa[k][i] - centre_ascmc[i]);
+                if (angle_index == 7 || angle_index == 9) {
+                    acc += wts[k] * (sa[k][angle_index] - centre_ascmc[angle_index]);
                 } else {
-                    acc += wts[k] * jme_degrees_difference_signed(sa[k][i], centre_ascmc[i]);
+                    acc += wts[k] *
+                        jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
                 }
             }
-            ascmc_speed[i] = acc / (12.0 * step);
+            angle_out[angle_index] = acc / (12.0 * step);
+        }
+        if (cusps_speed != 0) {
+            double aya_rate = 0.0;
+
+            /* JME_ERR means the system is iterative or the derivative is
+             * undefined. The five-point cusp difference already stored stays. */
+            if (flags & JME_CALC_SIDEREAL) {
+                aya_rate = ecliptic_longitude_per_ra(centre_ascmc[6], centre_ascmc[7]) *
+                        angle_out[6] -
+                    angle_out[1];
+            }
+            (void)closed_form_cusp_rates(
+                house_system,
+                centre_ascmc[6],
+                geo_lat,
+                centre_ascmc[7],
+                angle_out[0],
+                angle_out[1],
+                angle_out[6],
+                aya_rate,
+                cusps_speed
+            );
         }
     }
     return JME_OK;
@@ -1470,9 +1903,13 @@ int jme_houses_armc_ex2(
 )
 {
     /* Derivatives with respect to ARMC (degrees per degree of ARMC) at fixed
-     * latitude and obliquity, by the five-point central stencil with
-     * h = 1e-3 degree (truncation O(h^4)). For the Sunshine system the
-     * caller's solar declination in ascmc[9] is held fixed. */
+     * latitude and obliquity. Angle rates, and cusp rates of the iterative
+     * systems, use the five-point central stencil with h = 1e-3 degree
+     * (truncation O(h^4)). Equal, Vehlow, Whole Sign, Porphyry, Meridian,
+     * Morinus, Placidus, Regiomontanus and Alcabitius then replace the cusp
+     * stencil with the derivative of their cusp equation. A non-finite
+     * derivative keeps the stencil. For the Sunshine system the caller's
+     * solar declination in ascmc[9] is held fixed. */
     static const double step = 1.0e-3;
     static const double offs[4] = {-2.0, -1.0, 1.0, 2.0};
     static const double wts[4] = {1.0, -8.0, 8.0, -1.0};
@@ -1519,27 +1956,46 @@ int jme_houses_armc_ex2(
             return JME_OK;
         }
     }
-    if (cusps_speed != 0) {
-        cusps_speed[0] = 0.0;
-        for (i = 1; i <= 12; i++) {
-            double acc = 0.0;
-            for (k = 0; k < 4; k++) {
-                acc += wts[k] * jme_degrees_difference_signed(sc[k][i], cusps[i]);
+    {
+        double angle_rate[10];
+        double *angle_out = ascmc_speed != 0 ? ascmc_speed : angle_rate;
+        int angle_index;
+
+        if (cusps_speed != 0) {
+            cusps_speed[0] = 0.0;
+            for (i = 1; i <= 12; i++) {
+                double acc = 0.0;
+                for (k = 0; k < 4; k++) {
+                    acc += wts[k] * jme_degrees_difference_signed(sc[k][i], cusps[i]);
+                }
+                cusps_speed[i] = acc / (12.0 * step);
             }
-            cusps_speed[i] = acc / (12.0 * step);
         }
-    }
-    if (ascmc_speed != 0) {
-        for (i = 0; i < 10; i++) {
+        for (angle_index = 0; angle_index < 10; angle_index++) {
             double acc = 0.0;
-            if (i == 7 || i == 8 || i == 9) {
-                ascmc_speed[i] = 0.0;
+
+            if (angle_index == 7 || angle_index == 8 || angle_index == 9) {
+                angle_out[angle_index] = 0.0;
                 continue;
             }
             for (k = 0; k < 4; k++) {
-                acc += wts[k] * jme_degrees_difference_signed(sa[k][i], centre_ascmc[i]);
+                acc += wts[k] * jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
             }
-            ascmc_speed[i] = acc / (12.0 * step);
+            angle_out[angle_index] = acc / (12.0 * step);
+        }
+        if (cusps_speed != 0) {
+            /* No ayanamsa on the ARMC path. JME_ERR keeps the stencil. */
+            (void)closed_form_cusp_rates(
+                house_system,
+                armc,
+                geo_lat,
+                eps,
+                angle_out[0],
+                angle_out[1],
+                angle_out[6],
+                0.0,
+                cusps_speed
+            );
         }
     }
     return JME_OK;

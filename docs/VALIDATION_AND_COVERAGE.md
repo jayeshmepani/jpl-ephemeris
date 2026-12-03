@@ -284,9 +284,9 @@ Recent rows moved from not-closed to closed:
 - [x] Row 65, `reference_pheno_ut` / `jme_pheno_ut`: UT wrapper behavior is covered for the same finite physical-phenomena field contract and null-output rejection.
 - [x] Row 46, `reference_houses` / `jme_houses`: supported house systems, finite cusp/angle output, angle relationships, invalid system rejection, and null-cusp rejection are covered.
 - [x] Row 47, `reference_houses_ex` / `jme_houses_ex`: same supported-system contract as `jme_houses`, including null-cusp rejection.
-- [x] Row 48, `reference_houses_ex2` / `jme_houses_ex2`: finite cusp/angle speed output and null-cusp rejection are covered.
+- [x] Row 48, `reference_houses_ex2` / `jme_houses_ex2`: finite cusp/angle speed output and null-cusp rejection are covered. Closed-form cusp speeds are checked against an independent stencil of `jme_houses` positions.
 - [x] Row 49, `reference_houses_armc` / `jme_houses_armc`: ARMC computation, Sunshine declination contract, finite output, and null-cusp rejection are covered.
-- [x] Row 50, `reference_houses_armc_ex2` / `jme_houses_armc_ex2`: finite ARMC speed output and null-cusp rejection are covered.
+- [x] Row 50, `reference_houses_armc_ex2` / `jme_houses_armc_ex2`: finite ARMC speed output and null-cusp rejection are covered. Closed-form cusp speeds are checked against an independent stencil of `jme_houses_armc` positions.
 - [x] Row 51, `reference_house_pos` / `jme_house_pos`: finite position-to-house behavior and null-input rejection are covered.
 - [x] Row 53, `reference_gauquelin_sector` / `jme_gauquelin_sector`: methods 0-3, finite sector range, fractional/refraction-sensitive event methods, unsupported-method rejection, and null-output/geopos rejection are covered.
 - [x] Row 71, `reference_rise_trans_true_hor` / `jme_rise_trans_true_hor`: true-horizon rise is root-refined and verified by independently recomputed apparent altitude residuals; null-output/geopos rejection is covered.
@@ -693,9 +693,9 @@ The reference constant inventory is broader than a simple "present or missing" c
 | 45 | `reference_utc_time_zone` | Covered | `jme_utc_time_zone` | Time-zone conversion. |
 | 46 | `reference_houses` | Covered | `jme_houses` | Closed for JME-native behavior: supported systems, finite cusp/angle output, angle relationships, invalid system rejection, and null-cusp rejection are covered. |
 | 47 | `reference_houses_ex` | Covered | `jme_houses_ex` | Closed for JME-native behavior: same supported-system contract as `jme_houses`, including null-cusp rejection. |
-| 48 | `reference_houses_ex2` | Covered | `jme_houses_ex2` | Closed for JME-native behavior: finite cusp/angle speed output and null-cusp rejection are covered. |
+| 48 | `reference_houses_ex2` | Covered | `jme_houses_ex2` | Closed for JME-native behavior: finite cusp/angle speed output and null-cusp rejection are covered. Closed-form cusp speeds are checked against an independent stencil of `jme_houses` positions. |
 | 49 | `reference_houses_armc` | Covered | `jme_houses_armc` | Closed for JME-native behavior: ARMC computation, Sunshine declination contract, finite output, and null-cusp rejection are covered. |
-| 50 | `reference_houses_armc_ex2` | Covered | `jme_houses_armc_ex2` | Closed for JME-native behavior: finite ARMC speed output and null-cusp rejection are covered. |
+| 50 | `reference_houses_armc_ex2` | Covered | `jme_houses_armc_ex2` | Closed for JME-native behavior: finite ARMC speed output and null-cusp rejection are covered. Closed-form cusp speeds are checked against an independent stencil of `jme_houses_armc` positions. |
 | 51 | `reference_house_pos` | Covered | `jme_house_pos` | Closed for JME-native behavior: finite position-to-house behavior and null-input rejection are covered. |
 | 52 | `reference_house_name` | Covered | `jme_house_system_name` | House system naming. |
 | 53 | `reference_gauquelin_sector` | Covered | `jme_gauquelin_sector` | Closed for JME-native behavior: methods 0-3, finite sector range, fractional/refraction-sensitive event methods, unsupported-method rejection, and null-output/geopos rejection are covered. |

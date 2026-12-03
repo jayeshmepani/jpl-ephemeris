@@ -20,6 +20,104 @@ static int finite_values(const double *values, int count)
     return 1;
 }
 
+/* Independent five-point stencil of jme_houses cusp longitudes, degrees/day. */
+static int ut_cusp_rate_stencil(
+    double jd_ut,
+    int flags,
+    double geo_lat,
+    double geo_lon,
+    int house_system,
+    const double *reported,
+    double tolerance,
+    double *worst
+)
+{
+    static const double step = 1.0e-3;
+    static const double offs[4] = {-2.0, -1.0, 1.0, 2.0};
+    static const double wts[4] = {1.0, -8.0, 8.0, -1.0};
+    double centre[13];
+    double neighbor[4][13];
+    double ascmc[10];
+    int i;
+    int k;
+
+    *worst = 0.0;
+    if (jme_houses_ex(jd_ut, flags, geo_lat, geo_lon, house_system, centre, ascmc) != JME_OK) {
+        return 0;
+    }
+    for (k = 0; k < 4; k++) {
+        if (jme_houses_ex(
+                jd_ut + offs[k] * step,
+                flags,
+                geo_lat,
+                geo_lon,
+                house_system,
+                neighbor[k],
+                ascmc
+            ) != JME_OK) {
+            return 0;
+        }
+    }
+    for (i = 1; i <= 12; i++) {
+        double acc = 0.0;
+        double gap;
+
+        for (k = 0; k < 4; k++) {
+            acc += wts[k] * jme_degrees_difference_signed(neighbor[k][i], centre[i]);
+        }
+        gap = fabs(reported[i] - acc / (12.0 * step));
+        if (!isfinite(reported[i]) || gap > *worst) {
+            *worst = gap;
+        }
+    }
+    return *worst <= tolerance;
+}
+
+/* Independent five-point stencil of jme_houses_armc cusps, degrees per degree of ARMC. */
+static int armc_cusp_rate_stencil(
+    double armc,
+    double geo_lat,
+    double eps,
+    int house_system,
+    const double *reported,
+    double tolerance,
+    double *worst
+)
+{
+    static const double step = 1.0e-3;
+    static const double offs[4] = {-2.0, -1.0, 1.0, 2.0};
+    static const double wts[4] = {1.0, -8.0, 8.0, -1.0};
+    double centre[13];
+    double neighbor[4][13];
+    double ascmc[10];
+    int i;
+    int k;
+
+    *worst = 0.0;
+    if (jme_houses_armc(armc, geo_lat, eps, house_system, centre, ascmc) != JME_OK) {
+        return 0;
+    }
+    for (k = 0; k < 4; k++) {
+        if (jme_houses_armc(armc + offs[k] * step, geo_lat, eps, house_system, neighbor[k], ascmc) !=
+            JME_OK) {
+            return 0;
+        }
+    }
+    for (i = 1; i <= 12; i++) {
+        double acc = 0.0;
+        double gap;
+
+        for (k = 0; k < 4; k++) {
+            acc += wts[k] * jme_degrees_difference_signed(neighbor[k][i], centre[i]);
+        }
+        gap = fabs(reported[i] - acc / (12.0 * step));
+        if (!isfinite(reported[i]) || gap > *worst) {
+            *worst = gap;
+        }
+    }
+    return *worst <= tolerance;
+}
+
 static double contract_altitude_at(
     double jd_ut,
     int body,
@@ -2900,6 +2998,265 @@ int main(void)
             fabs(cusps_speed[1]) + fabs(ascmc_speed[0]) <= 0.0) {
             fprintf(stderr, "ARMC house speed contract mismatch\n");
             return 1;
+        }
+
+        {
+            static const int closed_form_systems[] = {
+                JME_HOUSE_EQUAL,
+                JME_HOUSE_VEHLOW_EQUAL,
+                JME_HOUSE_PORPHYRIUS,
+                JME_HOUSE_MERIDIAN,
+                JME_HOUSE_MORINUS,
+                JME_HOUSE_PLACIDUS,
+                JME_HOUSE_REGIOMONTANUS,
+                JME_HOUSE_ALCABITIUS,
+                JME_HOUSE_KOCH
+            };
+            int system_index;
+
+            for (system_index = 0; system_index < 9; system_index++) {
+                double worst = 0.0;
+                int system = closed_form_systems[system_index];
+
+                if (jme_houses_ex2(
+                        2451545.0,
+                        JME_CALC_NONE,
+                        51.5,
+                        0.0,
+                        system,
+                        cusps_equal,
+                        ascmc,
+                        cusps_speed,
+                        ascmc_speed
+                    ) != JME_OK ||
+                    !ut_cusp_rate_stencil(
+                        2451545.0,
+                        JME_CALC_NONE,
+                        51.5,
+                        0.0,
+                        system,
+                        cusps_speed,
+                        1.0e-3,
+                        &worst
+                    )) {
+                    fprintf(
+                        stderr,
+                        "closed-form house speed mismatch for system %d (worst %.3e deg/day)\n",
+                        system,
+                        worst
+                    );
+                    return 1;
+                }
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    JME_CALC_NONE,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_EQUAL,
+                    cusps_equal,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK) {
+                fprintf(stderr, "equal house speed call failed\n");
+                return 1;
+            }
+            for (system_index = 1; system_index <= 12; system_index++) {
+                if (cusps_speed[system_index] != ascmc_speed[0]) {
+                    fprintf(stderr, "equal cusp speed is not the ascendant speed\n");
+                    return 1;
+                }
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    JME_CALC_NONE,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_PORPHYRIUS,
+                    cusps_porphyrius,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK ||
+                cusps_speed[1] != ascmc_speed[0] || cusps_speed[10] != ascmc_speed[1] ||
+                cusps_speed[2] != (2.0 * ascmc_speed[0] + ascmc_speed[1]) / 3.0 ||
+                cusps_speed[12] != (ascmc_speed[1] + 2.0 * ascmc_speed[0]) / 3.0) {
+                fprintf(stderr, "Porphyry cusp speed is not the quadrant derivative\n");
+                return 1;
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    JME_CALC_NONE,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_WHOLE_SIGN,
+                    cusps_equal,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK) {
+                fprintf(stderr, "whole-sign house speed call failed\n");
+                return 1;
+            }
+            {
+                double into_sign = ascmc[0] - floor(ascmc[0] / 30.0) * 30.0;
+
+                if (into_sign < 2.0 || into_sign > 28.0) {
+                    fprintf(stderr, "whole-sign speed date sits on a sign boundary\n");
+                    return 1;
+                }
+            }
+            for (system_index = 1; system_index <= 12; system_index++) {
+                if (cusps_speed[system_index] != 0.0) {
+                    fprintf(stderr, "tropical whole-sign cusp speed is not 0\n");
+                    return 1;
+                }
+            }
+            if (fabs(ascmc_speed[0]) + fabs(ascmc_speed[1]) <= 0.0) {
+                fprintf(stderr, "whole-sign angle speeds are both 0\n");
+                return 1;
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    JME_CALC_SIDEREAL,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_WHOLE_SIGN,
+                    cusps_equal,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK) {
+                fprintf(stderr, "sidereal whole-sign house speed call failed\n");
+                return 1;
+            }
+            {
+                double before[13];
+                double after[13];
+                double angles_only[10];
+                double expected;
+                const double step = 1.0e-3;
+
+                if (jme_houses_ex(
+                        2451545.0 - step,
+                        JME_CALC_SIDEREAL,
+                        51.5,
+                        0.0,
+                        JME_HOUSE_WHOLE_SIGN,
+                        before,
+                        angles_only
+                    ) != JME_OK ||
+                    jme_houses_ex(
+                        2451545.0 + step,
+                        JME_CALC_SIDEREAL,
+                        51.5,
+                        0.0,
+                        JME_HOUSE_WHOLE_SIGN,
+                        after,
+                        angles_only
+                    ) != JME_OK) {
+                    fprintf(stderr, "sidereal whole-sign neighbours failed\n");
+                    return 1;
+                }
+                expected = jme_degrees_difference_signed(after[1], before[1]) / (2.0 * step);
+                for (system_index = 1; system_index <= 12; system_index++) {
+                    if (cusps_speed[system_index] != cusps_speed[1] ||
+                        fabs(cusps_speed[system_index] - expected) > 1.0e-6 ||
+                        fabs(cusps_speed[system_index]) >= fabs(ascmc_speed[0]) * 0.01) {
+                        fprintf(
+                            stderr,
+                            "sidereal whole-sign cusp speed mismatch (got %.6e, position %.6e)\n",
+                            cusps_speed[1],
+                            expected
+                        );
+                        return 1;
+                    }
+                }
+            }
+
+            for (system_index = 0; system_index < 9; system_index++) {
+                double worst = 0.0;
+                int system = closed_form_systems[system_index];
+
+                if (jme_houses_armc_ex2(
+                        120.0,
+                        51.5,
+                        23.4392911,
+                        system,
+                        cusps_equal,
+                        ascmc,
+                        cusps_speed,
+                        ascmc_speed
+                    ) != JME_OK ||
+                    !armc_cusp_rate_stencil(
+                        120.0,
+                        51.5,
+                        23.4392911,
+                        system,
+                        cusps_speed,
+                        1.0e-3,
+                        &worst
+                    )) {
+                    fprintf(
+                        stderr,
+                        "ARMC closed-form house speed mismatch for system %d (worst %.3e)\n",
+                        system,
+                        worst
+                    );
+                    return 1;
+                }
+            }
+            if (jme_houses_armc_ex2(
+                    120.0,
+                    51.5,
+                    23.4392911,
+                    JME_HOUSE_EQUAL,
+                    cusps_equal,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK) {
+                fprintf(stderr, "ARMC equal house speed call failed\n");
+                return 1;
+            }
+            for (system_index = 1; system_index <= 12; system_index++) {
+                if (cusps_speed[system_index] != ascmc_speed[0]) {
+                    fprintf(stderr, "ARMC equal cusp speed is not the ascendant speed\n");
+                    return 1;
+                }
+            }
+            if (jme_houses_armc_ex2(
+                    120.0,
+                    51.5,
+                    23.4392911,
+                    JME_HOUSE_WHOLE_SIGN,
+                    cusps_equal,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK) {
+                fprintf(stderr, "ARMC whole-sign house speed call failed\n");
+                return 1;
+            }
+            {
+                double into_sign = ascmc[0] - floor(ascmc[0] / 30.0) * 30.0;
+
+                if (into_sign < 2.0 || into_sign > 28.0) {
+                    fprintf(stderr, "ARMC whole-sign speed date sits on a sign boundary\n");
+                    return 1;
+                }
+            }
+            for (system_index = 1; system_index <= 12; system_index++) {
+                if (cusps_speed[system_index] != 0.0) {
+                    fprintf(stderr, "ARMC whole-sign cusp speed is not 0\n");
+                    return 1;
+                }
+            }
         }
 
         if (jme_gauquelin_sector(
