@@ -7,16 +7,16 @@ sub-microsecond resolution of binary64 is kept over the whole range.
 
 | Conversion | Definition | Implementation |
 |---|---|---|
-| UTC ↔ TAI | $\mathrm{TAI} - \mathrm{UTC}$ from the IERS leap-second table (from 1972) and the 1960–1971 drift expressions | Adapted from ERFA `eraDat`/`eraUtctai`/`eraTaiutc` (BSD-3, see THIRD_PARTY_NOTICES.md). A UTC day containing a leap second has $86401\,\mathrm{s}$; its two-part fraction follows the SOFA quasi-JD convention. |
-| TAI ↔ TT | $\mathrm{TT} = \mathrm{TAI} + 32.184\,\mathrm{s}$ exactly | IAU 1991 Res. A4; IAU 2000 Res. B1.9 |
+| UTC ↔ TAI | $\mathrm{TAI} - \mathrm{UTC}$ from the IERS leap-second table (from 1972) and the 1960–1971 drift expressions | Adapted from ERFA `eraDat`/`eraUtctai`/`eraTaiutc` (BSD-3, see THIRD_PARTY_NOTICES.md). A UTC day containing a leap second has $86401\thinspace \mathrm{s}$; its two-part fraction follows the SOFA quasi-JD convention. |
+| TAI ↔ TT | $\mathrm{TT} = \mathrm{TAI} + 32.184\thinspace \mathrm{s}$ exactly | IAU 1991 Res. A4; IAU 2000 Res. B1.9 |
 | TT ↔ TCG | $\mathrm{dTCG}/\mathrm{dTT} = 1/(1 - L_G)$, $L_G = 6.969290134 \times 10^{-10}$ | IAU 2000 Res. B1.9 (ERFA `eraTttcg`/`eraTcgtt`) |
 | TT ↔ TDB | $\mathrm{TDB} - \mathrm{TT}$ from the full Fairhead & Bretagnon (1990) series, geocentre | ERFA `eraDtdb`, all terms. The inverse uses fixed-point iteration to binary64 convergence. |
-| TDB ↔ TCB | IAU 2006 Res. B3: $L_B = 1.550519768 \times 10^{-8}$, $\mathrm{TDB}_0 = -6.55 \times 10^{-5}\,\mathrm{s}$ | ERFA `eraTdbtcb`/`eraTcbtdb` |
-| UT1 ↔ TT | $\mathrm{TT} - \mathrm{UT1} = \Delta T$ of the context model (§2) | The inverse ($\mathrm{TT} \to \mathrm{UT1}$) iterates to a residual below $10^{-9}\,\mathrm{s}$. |
+| TDB ↔ TCB | IAU 2006 Res. B3: $L_B = 1.550519768 \times 10^{-8}$, $\mathrm{TDB}_0 = -6.55 \times 10^{-5}\thinspace \mathrm{s}$ | ERFA `eraTdbtcb`/`eraTcbtdb` |
+| UT1 ↔ TT | $\mathrm{TT} - \mathrm{UT1} = \Delta T$ of the context model (§2) | The inverse ($\mathrm{TT} \to \mathrm{UT1}$) iterates to a residual below $10^{-9}\thinspace \mathrm{s}$. |
 
 Notes:
 
-* The topocentric term of $\mathrm{TDB} - \mathrm{TT}$ (at most $2\,\mu\mathrm{s}$) is not applied. The
+* The topocentric term of $\mathrm{TDB} - \mathrm{TT}$ (at most $2\thinspace \mu\mathrm{s}$) is not applied. The
   engine's TDB is the geocentric TDB that the JPL ephemerides use as their
   argument. The term is a documented limit, not an approximation of the
   geocentric scale.
@@ -33,7 +33,7 @@ Notes:
 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2016` | Table S15 as published (54 rows, $-720.0 \ldots 2016.0$), row rule S5.1 $K_i \le Y < K_{i+1}$ with equality only at $Y = 2016.0$; outside, the parabola $-320 + 32.5((Y - 1825)/100)^{2}$ (eq. 4.1) | Stephenson, Morrison & Hohenkerk (2016), Proc. R. Soc. A 472, 20160404, official ASCII Table-S15.txt (SHA-256 b972e922…, `tools/data/Table-S15.2016.txt`) and electronic supplement S5 |
 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2021` | 2020 revision of Table S15 (58 rows, $-720 \ldots 2019$), $K_i \le Y < K_{i+1}$; same parabola outside | Morrison, Stephenson, Hohenkerk & Zawilski (2021), Proc. R. Soc. A 477, 20200776 (`tools/data/Table-S15.2020.csv`) |
 | `JME_MODEL_DELTAT_ESPENAK_MEEUS_2006` | piecewise polynomials, $-1999 \ldots +3000$ | NASA TP-2006-214141; https://eclipse.gsfc.nasa.gov/SEhelp/deltatpoly2004.html (all digits) |
-| `JME_MODEL_DELTAT_MS2004_TABLE1_LINEAR` | linear interpolation, in the calendar decimal year, between the 58 rows of Table 1 ($-1000 \ldots +2000$); outside it, the paper's long-term parabola $-20 + 32((y - 1820)/100)^{2}$ | Morrison & Stephenson (2004), J. Hist. Astron. 35, 327, Table 1 p. 332. Transcription verified row by row against the ADS scan (`tools/data/MS2004_Table1.txt`). The authors write (p. 331) that "intermediate figures for $\Delta T$ can be found with adequate precision by simple interpolation". This is a reconstruction from their rounded table; it is **not** their spline curve. Reference $\dot n = -26.0''/\mathrm{cy}^{2}$ (p. 332). The parabola does not join the table: there is a $27.7\,\mathrm{s}$ step at $-1000$ and an $18.7\,\mathrm{s}$ step at $+2000$. |
+| `JME_MODEL_DELTAT_MS2004_TABLE1_LINEAR` | linear interpolation, in the calendar decimal year, between the 58 rows of Table 1 ($-1000 \ldots +2000$); outside it, the paper's long-term parabola $-20 + 32((y - 1820)/100)^{2}$ | Morrison & Stephenson (2004), J. Hist. Astron. 35, 327, Table 1 p. 332. Transcription verified row by row against the ADS scan (`tools/data/MS2004_Table1.txt`). The authors write (p. 331) that "intermediate figures for $\Delta T$ can be found with adequate precision by simple interpolation". This is a reconstruction from their rounded table; it is **not** their spline curve. Reference $\dot n = -26.0''/\mathrm{cy}^{2}$ (p. 332). The parabola does not join the table: there is a $27.7\thinspace \mathrm{s}$ step at $-1000$ and an $18.7\thinspace \mathrm{s}$ step at $+2000$. |
 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_2004` | **refused with `JME_ERR`** | Blocked by source: the cubic-spline curve behind Table 1 was never published in coefficient form. Use `MS2004_TABLE1_LINEAR`, which is honestly named, for the tabulated reconstruction. |
 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_1984`, `_STEPHENSON_1997` | **refused with `JME_ERR`** | Blocked by an external dependency: the primary publications (Stephenson & Morrison 1984, Phil. Trans. R. Soc. A 313, 47; Stephenson 1997, *Historical Eclipses and Earth's Rotation*, CUP) were not accessible for transcription. Stephenson 1997 tabulates values; its $-20 + 32t^{2}$ long-term parabola alone is not the model, and no substitute is used. |
 | `jme_set_delta_t_userdef(seconds)` | constant $\Delta T$ for every date | overrides the model; a non-finite argument (e.g. `NAN`) clears the override |
@@ -42,9 +42,7 @@ Details:
 
 * **IERS segment.**
 
-  $$
-  \Delta T = 32.184\,\mathrm{s} - (\mathrm{UT1} - \mathrm{TAI})
-  $$
+  $$\Delta T = 32.184\thinspace \mathrm{s} - (\mathrm{UT1} - \mathrm{TAI})$$
 
   $\mathrm{UT1} - \mathrm{TAI}$ is tabulated
   daily at 0h UTC from IERS `finals2000A.all`:
@@ -57,9 +55,7 @@ Details:
   last observed day and the last predicted day.
 * **Argument of Espenak–Meeus.** NASA's prescription
 
-  $$
-  y = \mathrm{year} + \frac{\mathrm{month} - 0.5}{12}
-  $$
+  $$y = \mathrm{year} + \frac{\mathrm{month} - 0.5}{12}$$
 
   is the mid-month value of the continuous
   calendar decimal year. JME uses the continuous form, which removes the
@@ -94,9 +90,7 @@ Details:
   SMH 2016/2021 (the DE430 value used to reduce their data, Stephenson et
   al. 2016 §2(a)). The 2021 revision keeps that reduction. The correction is
 
-  $$
-  c = -0.91072\,(a - a_0)\left(\frac{y - 1955}{100}\right)^{2}\,\mathrm{s}
-  $$
+  $$c = -0.91072\thinspace (a - a_0)\left(\frac{y - 1955}{100}\right)^{2}\thinspace \mathrm{s}$$
 
   (NASA [secular-acceleration correction](https://eclipse.gsfc.nasa.gov/LEcat5/secular.html)).
   Here $y$ is the model's own decimal year: the calendar year for EM-2006
@@ -135,8 +129,8 @@ extrapolated.
 On the last covered day the next midnight is outside the table, so
 `jme_time_scale_convert` cannot read a following offset. No leap second is
 announced for the end of that day, and the call keeps the offset already
-known for the day. For 2027-06-30 that is $\mathrm{TAI} - \mathrm{UTC} = 37\,\mathrm{s}$
-and a day of $86400\,\mathrm{s}$, so $\mathrm{TT} = \mathrm{UTC} + 69.184\,\mathrm{s}$.
+known for the day. For 2027-06-30 that is $\mathrm{TAI} - \mathrm{UTC} = 37\thinspace \mathrm{s}$
+and a day of $86400\thinspace \mathrm{s}$, so $\mathrm{TT} = \mathrm{UTC} + 69.184\thinspace \mathrm{s}$.
 The calendar UTC entry points (`jme_jpl_*_utc`) accept the same clock times
 and reject second 60 unless a leap second is in the table.
 `jme_utc_to_jd` and `jme_julian_day` do not consult the table.
@@ -173,18 +167,12 @@ and reject second 60 unless a leap second is in the table.
   each side, or with a gap in the series, is an error. The series is never
   extrapolated.
 * **Time argument.** The UT1 date is used as the MJD argument. The series
-  is tabulated at 0h UTC, and $\lvert \mathrm{UT1} - \mathrm{UTC} \rvert < 0.9\,\mathrm{s}$ changes $x_p$ and $y_p$ by
-  less than $0.1\,\mu\mathrm{as}$.
+  is tabulated at 0h UTC, and $\lvert \mathrm{UT1} - \mathrm{UTC} \rvert < 0.9\thinspace \mathrm{s}$ changes $x_p$ and $y_p$ by
+  less than $0.1\thinspace \mu\mathrm{as}$.
 * **Application.** With `jme_set_polar_motion(1)`, the observer's ITRS
   (WGS84) vector becomes
 
-  $$
-  r_{\mathrm{true}} = R_3(-\mathrm{GAST})\, W^{\mathsf{T}} r_{\mathrm{ITRS}},
-  \qquad
-  W = \texttt{eraPom00}(x_p, y_p, s'),
-  \qquad
-  s' = \texttt{eraSp00}(\mathrm{TT}).
-  $$
+  $$r_{\mathrm{true}} = R_3(-\mathrm{GAST})\thinspace W^{\mathsf{T}} r_{\mathrm{ITRS}}, \qquad W = \texttt{eraPom00}(x_p, y_p, s'), \qquad s' = \texttt{eraSp00}(\mathrm{TT}).$$
 
   This is the
   equinox-based form of IERS Conventions (2010) eq. 5.1. The same $W$ is used
@@ -192,7 +180,7 @@ and reject second 60 unless a leap second is in the table.
   * every topocentric place (`JME_CALC_TOPOCENTRIC`, `jme_get_topo_pos*`);
   * the local horizon used by rise/set/transit and eclipse altitudes;
   * eclipse and occultation geographic mappings. Their shadow geometry is
-    evaluated in the frame $R_3(-\mathrm{GAST})\, W\, R_3(\mathrm{GAST})$, whose $z$ axis is the ITRS
+    evaluated in the frame $R_3(-\mathrm{GAST})\thinspace W\thinspace R_3(\mathrm{GAST})$, whose $z$ axis is the ITRS
     pole. Contact times are rotation invariant.
 * **No silent default.** The default is off (`jme_set_polar_motion(0)`).
   Off means no polar motion, and no $s'$ either; results are unchanged from
@@ -204,13 +192,13 @@ and reject second 60 unless a leap second is in the table.
     `eraGd2gc(WGS84)`, using IERS finals2000A data for 2020, 2022 and 2024
     (four sites, three times of day, model set `IAU2006A`, ΔT fixed). The
     maximum difference is 0.006 mm; without polar motion it is 0.31 mm,
-    which is the $s'$ term. The polar-motion effect is at least $5.6\,\mathrm{m}$.
+    which is the $s'$ term. The polar-motion effect is at least $5.6\thinspace \mathrm{m}$.
   * that interpolation of both file formats matches an independent numpy
-    implementation to $10^{-12}''$;
+    implementation to ${10^{-12}}''$;
   * the error paths;
   * the horizon path: zero xp/yp reproduces the hour-angle result, and real
     EOP moves a Delhi sunrise by −0.015 s.
 * **Measured limitation.** The sub-daily ocean-tide and libration
   corrections to polar motion (IERS Conventions 2010 §5.5.1, Tables
-  5.1a/5.1b) are not added. Their amplitude is below $0.5\,\mathrm{mas}$, which is
-  $1.5\,\mathrm{cm}$ at the Earth's surface.
+  5.1a/5.1b) are not added. Their amplitude is below $0.5\thinspace \mathrm{mas}$, which is
+  $1.5\thinspace \mathrm{cm}$ at the Earth's surface.
