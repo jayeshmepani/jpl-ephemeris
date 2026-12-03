@@ -25,13 +25,13 @@ in `ACCURACY.md`.
 
 | CTest | Reference | Cases | Worst residual |
 |---|---|---:|---|
-| `apparent_reference` | Skyfield + ERFA, DE440s (`gen_apparent_fixtures.py`) | 130 places | 0.0087 mas |
-| `star_reference` | ERFA `pmsafe`/`atci13`/`fk52h` (`gen_star_fixtures.py`) | 5 frames × stars incl. FK5-only | 0.0004 mas |
-| `riseset_reference` | Skyfield (`gen_riseset_fixtures.py`) | 320 events | 0.16 ms |
-| `occult_reference` | Skyfield + DE440s (`gen_occult_fixtures.py`) | 27 local, 8 global | 0.08 ms local, 7.9 ms global |
-| `houses_reference` | Independent vector geometry + ERFA time chain (`gen_houses_fixtures.py`); Gauquelin sector identity | 2354 + 936 sets | 2.3e−13°; 3e−14 sector |
+| `apparent_reference` | Skyfield + ERFA, DE440s (`gen_apparent_fixtures.py`) | 130 places | $0.0087\,\mathrm{mas}$ |
+| `star_reference` | ERFA `pmsafe`/`atci13`/`fk52h` (`gen_star_fixtures.py`) | 5 frames × stars incl. FK5-only | $0.0004\,\mathrm{mas}$ |
+| `riseset_reference` | Skyfield (`gen_riseset_fixtures.py`) | 320 events | $0.16\,\mathrm{ms}$ |
+| `occult_reference` | Skyfield + DE440s (`gen_occult_fixtures.py`) | 27 local, 8 global | $0.08\,\mathrm{ms}$ local, $7.9\,\mathrm{ms}$ global |
+| `houses_reference` | Independent vector geometry + ERFA time chain (`gen_houses_fixtures.py`); Gauquelin sector identity | 2354 + 936 sets | $2.3\times 10^{-13}{}^\circ$; $3\times 10^{-14}$ sector |
 | `delta_t_reference` | IERS/astropy, NASA Espenak–Meeus, SMHZ 2016/2021 (`gen_deltat_fixtures.py`) | | exact transcription |
-| `vsop87_reference` | IMCCE `vsop87.chk` | 90 epochs | 5e−11 au |
+| `vsop87_reference` | IMCCE `vsop87.chk` | 90 epochs | $5\times 10^{-11}\,\mathrm{au}$ |
 | `time_scale_contract` | pyerfa (`gen_time_fixtures.py`) | | |
 
 The reference tests need `JME_TEST_JPL_KERNEL` (DE440s) and CALCEPH; other

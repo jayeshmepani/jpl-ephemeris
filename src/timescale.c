@@ -5,9 +5,11 @@
  *   UTC <-> TAI : embedded TAI-UTC table (1960-01-01 .. table expiry), with
  *                 the pre-1972 drift; UTC two-part JDs use the ERFA/SOFA
  *                 "quasi-JD" convention (a leap-second day has 86401 s and its
- *                 fraction is scaled accordingly). The UTC<->TAI algorithm is
- *                 adapted from ERFA eraUtctai/eraTaiutc (BSD-3-Clause, see
- *                 THIRD_PARTY_NOTICES.md).
+ *                 fraction is scaled accordingly). On the last day the table
+ *                 covers, the following midnight is unknown and no leap second
+ *                 is announced, so that day keeps the offset already read.
+ *                 The UTC<->TAI algorithm is adapted from ERFA eraUtctai/
+ *                 eraTaiutc (BSD-3-Clause, see THIRD_PARTY_NOTICES.md).
  *   TAI <-> TT  : TT = TAI + 32.184 s exactly.
  *   TT  <-> TDB : ERFA eraDtdb (Fairhead & Bretagnon 1990, geocentre),
  *                 inverse by fixed-point iteration to binary64 convergence.
@@ -85,13 +87,17 @@ static int ts_utc_to_tai(double u1, double u2, double *t1, double *t2, char *err
         return JME_ERR;
     }
     if (internal_tai_minus_utc(iyt, imt, idt, 0.0, &dat24, error) != JME_OK) {
-        /* Last day covered by the table: a leap second at its end is not yet known. */
-        jme_set_error(
-            error,
-            "UTC day length is unknown: TAI-UTC for the following day is beyond "
-            "the leap-second table"
-        );
-        return JME_ERR;
+        /*
+         * The current UTC day is inside the table: dat0 and dat12 already
+         * succeeded. The following midnight is not. No leap second is
+         * announced for the end of this day, so the day has 86400 s (or the
+         * pre-1972 length already measured by dat0 and dat12) and the offset
+         * read for this day stands. A date after the table still fails above.
+         */
+        dat24 = 2.0 * dat12 - dat0;
+        if (error != 0) {
+            error[0] = '\0';
+        }
     }
     dlod = 2.0 * (dat12 - dat0);
     dleap = dat24 - (dat0 + dlod);

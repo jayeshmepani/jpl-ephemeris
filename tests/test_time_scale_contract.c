@@ -366,6 +366,47 @@ int main(void)
             last != 37.0) {
             return fail("leap-second table info mismatch", error);
         }
+        /* Last covered day: the next midnight is outside the table, and no
+         * leap second is announced, so the day is 86400 s at TAI-UTC = 37 s.
+         * TT = UTC + 37 s + 32.184 s. until is 2027-07-01 0h UTC. */
+        if (jme_time_scale_convert(
+                until - 1.0,
+                0.0,
+                JME_TIME_SCALE_UTC,
+                JME_TIME_SCALE_TT,
+                &o1,
+                &o2,
+                error
+            ) != JME_OK) {
+            return fail("UTC on the last covered day was rejected", error);
+        }
+        if (fabs(pair_difference_seconds(until - 1.0, 0.0, o1, o2) - 69.184) > 1.0e-6) {
+            return fail("last covered UTC day did not convert at TAI-UTC = 37 s", error);
+        }
+        if (jme_time_scale_convert(
+                until - 1.0,
+                0.5,
+                JME_TIME_SCALE_UTC,
+                JME_TIME_SCALE_TT,
+                &o1,
+                &o2,
+                error
+            ) != JME_OK ||
+            fabs(pair_difference_seconds(until - 1.0, 0.5, o1, o2) - 69.184) > 1.0e-6) {
+            return fail("noon on the last covered UTC day was not converted", error);
+        }
+        if (jme_time_scale_convert(
+                o1,
+                o2,
+                JME_TIME_SCALE_TT,
+                JME_TIME_SCALE_UTC,
+                &o1,
+                &o2,
+                error
+            ) != JME_OK ||
+            fabs(pair_difference_seconds(until - 1.0, 0.5, o1, o2)) > 1.0e-6) {
+            return fail("last covered UTC day did not round-trip through TT", error);
+        }
         if (jme_time_scale_convert(
                 until,
                 0.25,

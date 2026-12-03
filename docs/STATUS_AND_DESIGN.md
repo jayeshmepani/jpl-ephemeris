@@ -1,6 +1,6 @@
 # Status And Design
 
-> **Status (jpl-ephemeris 2.0.0).** Current state of the areas most often
+> **Status (jpl-ephemeris 2.0.1).** Current state of the areas most often
 > asked about:
 >
 > * IAU 2000A nutation is implemented, as is IAU 2006/2000A with P03
@@ -213,7 +213,7 @@ Known limits:
 - Solar eclipse, lunar eclipse, and lunar occultation public entry points now have direct null required-output/geopos rejection tests. This is input-contract hardening, not exact contact/locality closure.
 - Sunshine is implemented for date-aware `jme_houses`/`jme_houses_ex`; ARMC Sunshine is also available when the caller supplies Sun declination in `ascmc[9]`.
 - Gauquelin sector branches by method: ecliptic longitude/latitude semiarc, longitude-only semiarc, disk-center rise/set, and refracted disk-center rise/set, returning fractional sectors; it is contract-tested but not certified against an external reference. The 36 sector cusps (`jme_houses_gauquelin`, `jme_houses_gauquelin_armc`) are certified in `test_houses_reference`: every cusp starts its sector under the hour-angle/semi-arc definition, and the cusps at thirds of a quadrant equal the Placidus cusps.
-- Heliacal visibility is closed for the current JME-native contract using local twilight, Sun/body altitude, arcus visionis, elongation, apparent magnitude, and an explicit arcus-visionis threshold model. The contract uses `required_arcus = 10.50 + 1.40 * visual_magnitude` and `limiting_magnitude = (arcus - 10.50) / 1.40`; event search evaluates twilight candidates at the required solar depression, revalidates the returned event through `jme_heliacal_pheno_ut`, and rejects unsupported body IDs and null required outputs.
+- Heliacal visibility is closed for the current JME-native contract using local twilight, Sun/body altitude, arcus visionis, elongation, apparent magnitude, and an explicit arcus-visionis threshold model. The contract uses $\text{required arcus} = 10.50 + 1.40 \times \text{visual magnitude}$ and $\text{limiting magnitude} = (\text{arcus} - 10.50) / 1.40$; event search evaluates twilight candidates at the required solar depression, revalidates the returned event through `jme_heliacal_pheno_ut`, and rejects unsupported body IDs and null required outputs.
 - Heliacal body selection is now explicit for array-output APIs: unsupported IDs, fractional IDs, node bodies, and null required outputs return errors instead of silently changing the request to Venus. Scalar helpers may still use Venus only when the caller omits `dat_hel` because they return one scalar value and use an internal default.
 - Physical phenomena provide the standard first five phenomenon fields plus extended geometric fields; rotation-axis and central-meridian style physical ephemeris attributes remain open.
 
@@ -1391,7 +1391,7 @@ This document tracks allowed sources and disallowed sources for the independent 
 | Ephemeris data | NASA/JPL `.bsp` kernels | Not vendored |
 | Main ephemeris calculations | Independent JME calculation pipeline with JPL and analytical fallback paths | Implemented; full reference parity remains tracked separately from native JME closure |
 | Analytical fallback | Moshier source review completed enough to implement callable analytical paths; broader validation remains | Direct extra analytical APIs are implemented and contract-tested; model-wide dense precision certification remains separately tracked |
-| Heliacal visibility | Independent published/secondary visibility references describing linear arcus-visionis relations for heliacal events, including Schaefer-style visibility literature and Alcyone visibility documentation. Current code uses the explicit relation `required_arcus = 10.50 + 1.40 * visual_magnitude` and its inverse limiting-magnitude expression, revalidates found events through the phenomenon function, and rejects unsupported body/null-output paths. | Active for current JME-native contract |
+| Heliacal visibility | Independent published/secondary visibility references describing linear arcus-visionis relations for heliacal events, including Schaefer-style visibility literature and Alcyone visibility documentation. Current code uses the explicit relation $\text{required arcus} = 10.50 + 1.40 \times \text{visual magnitude}$ and its inverse limiting-magnitude expression, revalidates found events through the phenomenon function, and rejects unsupported body/null-output paths. | Active for current JME-native contract |
 
 ## Future Source Log Format
 
