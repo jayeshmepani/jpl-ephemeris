@@ -287,19 +287,14 @@ const char *jme_house_system_name(int house_system)
     case 'I':
     case JME_HOUSE_SUNSHINE:
         return "Sunshine";
-    case 'L':
     case JME_HOUSE_PULLEN_SD:
         return "Pullen sinusoidal delta";
-    case 'Q':
     case JME_HOUSE_PULLEN_SR:
         return "Pullen sinusoidal ratio";
-    case 'S':
     case JME_HOUSE_SRIPATI:
         return "Sripati";
-    case 'F':
     case JME_HOUSE_CARTER:
         return "Carter poli-equatorial";
-    case 'N':
     case JME_HOUSE_SUNSHINE_MAKRANSKY:
         return "Sunshine Makransky";
     default:

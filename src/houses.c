@@ -52,16 +52,6 @@ static int normalize_house_system(int house_system)
         return 'A';
     case JME_HOUSE_HORIZONTAL:
         return 'A';
-    case JME_HOUSE_PULLEN_SD:
-        return 'L';
-    case JME_HOUSE_PULLEN_SR:
-        return 'Q';
-    case JME_HOUSE_SRIPATI:
-        return 'S';
-    case JME_HOUSE_CARTER:
-        return 'F';
-    case JME_HOUSE_SUNSHINE_MAKRANSKY:
-        return 'N';
     default:
         return house_system;
     }
@@ -1343,13 +1333,13 @@ static int fill_house_cusps_from_angles(
     case 'O':
         porphyry_longitudes(asc, mc, cusps);
         return JME_OK;
-    case 'S':
+    case JME_HOUSE_SRIPATI:
         return sripati_cusps(asc, mc, cusps);
-    case 'L':
+    case JME_HOUSE_PULLEN_SD:
         return pullen_cusps(asc, mc, 0, cusps);
-    case 'Q':
+    case JME_HOUSE_PULLEN_SR:
         return pullen_cusps(asc, mc, 1, cusps);
-    case 'F':
+    case JME_HOUSE_CARTER:
         return carter_cusps(asc, eps, cusps);
     case 'X':
         /*
@@ -1741,7 +1731,7 @@ static int houses_compute(
         }
     }
 
-    if (system == 'I' || system == 'N') {
+    if (system == 'I' || system == JME_HOUSE_SUNSHINE_MAKRANSKY) {
         double sun_equ[6];
         /* Declination of the Sun on the equator of date. */
         if (internal_calc_ut_positions(
@@ -1758,25 +1748,27 @@ static int houses_compute(
         }
         /* Tropical angles are needed by the cusp construction. */
         calc_ascmc(ramc, geo_lat, eps, local_ascmc);
-        built = system == 'I'
-                    ? sunshine_cusps(
-                          local_ascmc[0],
-                          local_ascmc[1],
-                          ramc,
-                          geo_lat,
-                          eps,
-                          sun_equ[1],
-                          cusps
-                      )
-                    : makransky_cusps(
-                          local_ascmc[0],
-                          local_ascmc[1],
-                          ramc,
-                          geo_lat,
-                          eps,
-                          sun_equ[1],
-                          cusps
-                      );
+        if (system == 'I') {
+            built = sunshine_cusps(
+                local_ascmc[0],
+                local_ascmc[1],
+                ramc,
+                geo_lat,
+                eps,
+                sun_equ[1],
+                cusps
+            );
+        } else {
+            built = makransky_cusps(
+                local_ascmc[0],
+                local_ascmc[1],
+                ramc,
+                geo_lat,
+                eps,
+                sun_equ[1],
+                cusps
+            );
+        }
         if (built != JME_OK) {
             jme_set_error(error, "Sunshine house cusps undefined for these inputs");
             return JME_ERR;
@@ -1974,7 +1966,8 @@ static int placidus_longitude_rate(
     return JME_OK;
 }
 
-static int ecliptic_rate_from_ra(double ra, double eps, double ra_rate, double aya_rate, double *rate)
+static int
+ecliptic_rate_from_ra(double ra, double eps, double ra_rate, double aya_rate, double *rate)
 {
     double value = ecliptic_longitude_per_ra(ra, eps) * ra_rate - aya_rate;
 
@@ -2051,7 +2044,7 @@ static int closed_form_cusp_rates(
     case 'O':
         porphyry_rates(asc_rate, mc_rate, out);
         break;
-    case 'S': {
+    case JME_HOUSE_SRIPATI: {
         double pr[13];
 
         porphyry_rates(asc_rate, mc_rate, pr);
@@ -2061,20 +2054,20 @@ static int closed_form_cusp_rates(
         }
         break;
     }
-    case 'L':
-    case 'Q':
+    case JME_HOUSE_PULLEN_SD:
+    case JME_HOUSE_PULLEN_SR:
         if (pullen_cusp_rates(
                 asc_rate,
                 mc_rate,
                 tropical[0],
                 tropical[1],
-                system == 'Q',
+                system == JME_HOUSE_PULLEN_SR,
                 out
             ) != JME_OK) {
             return JME_ERR;
         }
         break;
-    case 'F': {
+    case JME_HOUSE_CARTER: {
         double asc = tropical[0];
         double tropical_asc_rate = asc_rate + aya_rate;
         double asc_ra = right_ascension_from_ecliptic_longitude(asc, eps);
@@ -2322,8 +2315,16 @@ int jme_houses_ex2(
             centre_ascmc[i] = ascmc[i];
         }
     } else if (
-        houses_compute(jd_ut, flags, geo_lat, geo_lon, house_system, centre_cusps, centre_ascmc, 0) !=
-        JME_OK
+        houses_compute(
+            jd_ut,
+            flags,
+            geo_lat,
+            geo_lon,
+            house_system,
+            centre_cusps,
+            centre_ascmc,
+            0
+        ) != JME_OK
     ) {
         return JME_ERR;
     }
@@ -2375,8 +2376,10 @@ int jme_houses_ex2(
                 if (angle_index == 7 || angle_index == 9) {
                     acc += wts[k] * (sa[k][angle_index] - centre_ascmc[angle_index]);
                 } else {
-                    acc += wts[k] *
-                        jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
+                    acc += wts[k] * jme_degrees_difference_signed(
+                                        sa[k][angle_index],
+                                        centre_ascmc[angle_index]
+                                    );
                 }
             }
             angle_out[angle_index] = acc / (12.0 * step);
@@ -2387,8 +2390,8 @@ int jme_houses_ex2(
             /* JME_ERR means the system is iterative or the derivative is
              * undefined. The five-point cusp difference already stored stays. */
             if ((flags & JME_CALC_SIDEREAL) && !internal_sidereal_plane_active()) {
-                aya_rate = ecliptic_longitude_per_ra(centre_ascmc[6], centre_ascmc[7]) *
-                        angle_out[6] -
+                aya_rate =
+                    ecliptic_longitude_per_ra(centre_ascmc[6], centre_ascmc[7]) * angle_out[6] -
                     angle_out[1];
             }
             if (!((flags & JME_CALC_SIDEREAL) && internal_sidereal_plane_active())) {
@@ -2433,16 +2436,16 @@ int jme_houses_armc(
         for (i = 0; i < 10; i++) {
             ascmc[i] = local_ascmc[i];
         }
-        if ((system == 'I' || system == 'N') && isfinite(input_sun_decl)) {
+        if ((system == 'I' || system == JME_HOUSE_SUNSHINE_MAKRANSKY) && isfinite(input_sun_decl)) {
             ascmc[9] = input_sun_decl;
         }
     }
 
-    if (system == 'I' || system == 'N') {
+    if (system == 'I' || system == JME_HOUSE_SUNSHINE_MAKRANSKY) {
         if (!isfinite(input_sun_decl)) {
             return JME_ERR;
         }
-        if (system == 'N') {
+        if (system == JME_HOUSE_SUNSHINE_MAKRANSKY) {
             return makransky_cusps(
                 local_ascmc[0],
                 local_ascmc[1],
@@ -2563,7 +2566,8 @@ int jme_houses_armc_ex2(
                 continue;
             }
             for (k = 0; k < 4; k++) {
-                acc += wts[k] * jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
+                acc += wts[k] *
+                       jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
             }
             angle_out[angle_index] = acc / (12.0 * step);
         }
@@ -3135,8 +3139,10 @@ int jme_houses_gauquelin_ex2(
                 if (angle_index == 7 || angle_index == 9) {
                     acc += wts[k] * (sa[k][angle_index] - centre_ascmc[angle_index]);
                 } else {
-                    acc += wts[k] *
-                        jme_degrees_difference_signed(sa[k][angle_index], centre_ascmc[angle_index]);
+                    acc += wts[k] * jme_degrees_difference_signed(
+                                        sa[k][angle_index],
+                                        centre_ascmc[angle_index]
+                                    );
                 }
             }
             angle_out[angle_index] = acc / (12.0 * step);
@@ -3146,8 +3152,8 @@ int jme_houses_gauquelin_ex2(
             double aya_rate = 0.0;
 
             if (flags & JME_CALC_SIDEREAL) {
-                aya_rate = ecliptic_longitude_per_ra(centre_ascmc[6], centre_ascmc[7]) *
-                        angle_out[6] -
+                aya_rate =
+                    ecliptic_longitude_per_ra(centre_ascmc[6], centre_ascmc[7]) * angle_out[6] -
                     angle_out[1];
             }
             (void)gauquelin_closed_form_rates(
