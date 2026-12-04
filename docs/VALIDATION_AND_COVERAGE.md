@@ -6,10 +6,10 @@ Current header-derived inventory:
 
 | Area | Count | Verification command |
 |---|---:|---|
-| Public `jme_*` functions | 225 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
-| Defined public `jme_*` functions | 225 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
-| Directly C-test-referenced public `jme_*` functions | 225 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
-| Public `JME_*` constants | 478 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
+| Public `jme_*` functions | 226 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
+| Defined public `jme_*` functions | 226 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
+| Directly C-test-referenced public `jme_*` functions | 226 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
+| Public `JME_*` constants | 485 | `pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1` |
 
 The generated value-verification matrix in this file is maintained by `tools/generate_value_verification_matrix.py`; that tool updates only the marked generated section.
 
@@ -185,10 +185,10 @@ This is the working checklist for closing the public behavior surface. It is upd
 This file tracks behavior certification, not symbol existence. Symbol coverage is already verified separately:
 
 ```text
-jme_functions_total=225
-jme_functions_defined=225
-jme_functions_directly_tested=225
-jme_constants_total=478
+jme_functions_total=226
+jme_functions_defined=226
+jme_functions_directly_tested=226
+jme_constants_total=485
 ```
 
 ## Closure Rule
@@ -225,7 +225,7 @@ The total is not `106 + 113`. The 106 reference rows are behavior rows, not uniq
 Recent rows moved from not-closed to closed:
 
 - [x] 112 mapped-function adversarial validation: `test_mapped_adversarial` now sweeps the unique `jme_*` functions behind the 106 reference rows with randomized angle/coordinate round-trips, malformed strings, null/error contracts, production-like date/location/body workflows, model-state serialization, repeated determinism checks, polar-location domain handling, and read-only multithreaded calls.
-- [x] 225 public-function validation gate: `test_symbol_coverage.ps1` now fails unless every declared public `jme_*` function is both defined and directly referenced by C tests. Current enforced count is `225/225`.
+- [x] 225 public-function validation gate: `test_symbol_coverage.ps1` now fails unless every declared public `jme_*` function is both defined and directly referenced by C tests. Current enforced count is `226/226`.
 - [x] Extra public-function adversarial validation: `test_extra_adversarial` covers the extra public surface with calendar fuzzing, matrix/state round-trips, astrometry model checks, direct analytical state providers, raw JPL no-kernel behavior, and read-only multithreaded calls.
 - [x] External value validation: `test_analytical_validation` includes NASA/JPL Horizons quantity-31 observer ecliptic checks for 2026-05-22 geocentric Sun and Moon. This caught and fixed a no-kernel analytical fallback frame mismatch; the regression now fails if Sun/Moon longitudes drift outside the documented fallback tolerance.
 - [x] Broader external value screen: `test_analytical_validation` now checks Horizons quantity-31 geocentric apparent ecliptic-of-date longitude/latitude for Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto at three epochs (`2000-01-01`, `2026-05-22`, `2050-01-01`) under both `ENGINE=MOSHIER` and `ENGINE=VSOP_ELP_MEEUS`.
@@ -772,7 +772,7 @@ This document tracks reference coverage against the project-owned JME API. Symbo
 
 ### 1. Verification Summary
 
-The full-surface gate is `tests/test_symbol_coverage.ps1`: 225/225 functions defined and directly tested, 478 constants.
+The full-surface gate is `tests/test_symbol_coverage.ps1`: 226/226 functions defined and directly tested, 485 constants.
 
 1. **Strict Constant Validation (478/478):**
     - **Test Suite:** `tests/test_all_constants.c`

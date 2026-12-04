@@ -102,6 +102,15 @@ int internal_nutation_matrix(
 );
 int internal_ayanamsa(double jd_et, int model, int flags, double *ayan, double *rate, char *error);
 int internal_context_ayanamsa(double jd_et, double *mean, double *rate, char *error);
+int internal_sidereal_plane_active(void);
+int internal_sidereal_plane_matrix(double jd_et, double *m, char *error);
+int internal_ecliptic_to_sidereal_plane(
+    double jd_et,
+    double lon_deg,
+    double dpsi_deg,
+    double *out_lon,
+    char *error
+);
 int internal_fixstar_mean_ecliptic_of_date(
     const char *star,
     double jd_et,

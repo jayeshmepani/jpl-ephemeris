@@ -4,11 +4,11 @@
 
 | Area | Count | Source |
 |---|---:|---|
-| Public `jme_*` functions | 225 | `include/jme/jme.h`, `include/jme/jme_extended.h` |
-| Public `JME_*` constants | 478 | `include/jme/jme.h`, `include/jme/jme_extended.h` |
+| Public `jme_*` functions | 226 | `include/jme/jme.h`, `include/jme/jme_extended.h` |
+| Public `JME_*` constants | 485 | `include/jme/jme.h`, `include/jme/jme_extended.h` |
 | Header include guards | 2 | `JME_JME_H`, `JME_EXTENDED_H` |
 
-The two public headers contain 480 `JME_*` names. 478 of those are public constants, listed below. The other 2 are the header include guards `JME_JME_H` and `JME_EXTENDED_H`. They are not public constants.
+The two public headers contain 487 `JME_*` names. 485 of those are public constants, listed below. The other 2 are the header include guards `JME_JME_H` and `JME_EXTENDED_H`. They are not public constants.
 
 ## Current Implementation Map
 
@@ -158,149 +158,150 @@ This is a 2.0.0 correction: historical extended IDs overlapped core body IDs and
 | 84 | `jme_houses_ex2` | Declared and defined |
 | 85 | `jme_houses_gauquelin` | Declared and defined |
 | 86 | `jme_houses_gauquelin_armc` | Declared and defined |
-| 87 | `jme_jd_add_seconds` | Declared and defined |
-| 88 | `jme_jd_difference_seconds` | Declared and defined |
-| 89 | `jme_jd_to_utc` | Declared and defined |
-| 90 | `jme_jpl_body_state` | Declared and defined |
-| 91 | `jme_jpl_body_state_naif` | Declared and defined |
-| 92 | `jme_jpl_body_state_native` | Declared and defined |
-| 93 | `jme_jpl_body_state_native_naif` | Declared and defined |
-| 94 | `jme_jpl_body_state_native_split` | Declared and defined |
-| 95 | `jme_jpl_body_state_native_split_naif` | Declared and defined |
-| 96 | `jme_jpl_body_state_order` | Declared and defined |
-| 97 | `jme_jpl_body_state_order_naif` | Declared and defined |
-| 98 | `jme_jpl_body_state_split` | Declared and defined |
-| 99 | `jme_jpl_body_state_split_naif` | Declared and defined |
-| 100 | `jme_jpl_body_state_utc` | Declared and defined |
-| 101 | `jme_jpl_body_state_utc_naif` | Declared and defined |
-| 102 | `jme_jpl_close` | Declared and defined |
-| 103 | `jme_jpl_constant` | Declared and defined |
-| 104 | `jme_jpl_constant_count` | Declared and defined |
-| 105 | `jme_jpl_constant_index` | Declared and defined |
-| 106 | `jme_jpl_constant_string` | Declared and defined |
-| 107 | `jme_jpl_constant_string_vector` | Declared and defined |
-| 108 | `jme_jpl_constant_vector` | Declared and defined |
-| 109 | `jme_jpl_coverage` | Declared and defined |
-| 110 | `jme_jpl_current_file_data` | Declared and defined |
-| 111 | `jme_jpl_ecliptic_state` | Declared and defined |
-| 112 | `jme_jpl_ecliptic_state_naif` | Declared and defined |
-| 113 | `jme_jpl_ecliptic_state_split` | Declared and defined |
-| 114 | `jme_jpl_ecliptic_state_split_naif` | Declared and defined |
-| 115 | `jme_jpl_ecliptic_state_utc` | Declared and defined |
-| 116 | `jme_jpl_ecliptic_state_utc_naif` | Declared and defined |
-| 117 | `jme_jpl_engine_version` | Declared and defined |
-| 118 | `jme_jpl_file` | Declared and defined |
-| 119 | `jme_jpl_file_version` | Declared and defined |
-| 120 | `jme_jpl_id_by_name` | Declared and defined |
-| 121 | `jme_jpl_is_available` | Declared and defined |
-| 122 | `jme_jpl_is_open` | Declared and defined |
-| 123 | `jme_jpl_is_thread_safe` | Declared and defined |
-| 124 | `jme_jpl_max_supported_order` | Declared and defined |
-| 125 | `jme_jpl_name_by_id` | Declared and defined |
-| 126 | `jme_jpl_open` | Declared and defined |
-| 127 | `jme_jpl_open_array` | Declared and defined |
-| 128 | `jme_jpl_orientation_record_count` | Declared and defined |
-| 129 | `jme_jpl_orientation_record_index` | Declared and defined |
-| 130 | `jme_jpl_orientation_state_naif` | Declared and defined |
-| 131 | `jme_jpl_orientation_state_order_naif` | Declared and defined |
-| 132 | `jme_jpl_orientation_state_split_naif` | Declared and defined |
-| 133 | `jme_jpl_orientation_state_utc_naif` | Declared and defined |
-| 134 | `jme_jpl_position_record_count` | Declared and defined |
-| 135 | `jme_jpl_position_record_index` | Declared and defined |
-| 136 | `jme_jpl_prefetch` | Declared and defined |
-| 137 | `jme_jpl_rotational_angular_momentum_state_naif` | Declared and defined |
-| 138 | `jme_jpl_rotational_angular_momentum_state_order_naif` | Declared and defined |
-| 139 | `jme_jpl_rotational_angular_momentum_state_split_naif` | Declared and defined |
-| 140 | `jme_jpl_rotational_angular_momentum_state_utc_naif` | Declared and defined |
-| 141 | `jme_jpl_timescale` | Declared and defined |
-| 142 | `jme_julian_day` | Declared and defined |
-| 143 | `jme_lat_to_lmt` | Declared and defined |
-| 144 | `jme_leap_second_table_info` | Declared and defined |
-| 145 | `jme_library_path` | Declared and defined |
-| 146 | `jme_lmt_to_lat` | Declared and defined |
-| 147 | `jme_lun_eclipse_how` | Declared and defined |
-| 148 | `jme_lun_eclipse_when` | Declared and defined |
-| 149 | `jme_lun_eclipse_when_loc` | Declared and defined |
-| 150 | `jme_lun_occult_when_glob` | Declared and defined |
-| 151 | `jme_lun_occult_when_loc` | Declared and defined |
-| 152 | `jme_lun_occult_where` | Declared and defined |
-| 153 | `jme_matrix_identity` | Declared and defined |
-| 154 | `jme_matrix_multiply` | Declared and defined |
-| 155 | `jme_matrix_rotate_x` | Declared and defined |
-| 156 | `jme_matrix_rotate_y` | Declared and defined |
-| 157 | `jme_matrix_rotate_z` | Declared and defined |
-| 158 | `jme_matrix_transform_state` | Declared and defined |
-| 159 | `jme_meeus_moon_state` | Declared and defined |
-| 160 | `jme_meeus_planet_state` | Declared and defined |
-| 161 | `jme_meeus_sun_state` | Declared and defined |
-| 162 | `jme_mooncross` | Declared and defined |
-| 163 | `jme_mooncross_node` | Declared and defined |
-| 164 | `jme_mooncross_node_ut` | Declared and defined |
-| 165 | `jme_mooncross_ut` | Declared and defined |
-| 166 | `jme_moshier_planet_state` | Declared and defined |
-| 167 | `jme_nod_aps` | Declared and defined |
-| 168 | `jme_nod_aps_ut` | Declared and defined |
-| 169 | `jme_orbit_max_min_true_distance` | Declared and defined |
-| 170 | `jme_pheno` | Declared and defined |
-| 171 | `jme_pheno_ut` | Declared and defined |
-| 172 | `jme_radian_midpoint` | Declared and defined |
-| 173 | `jme_radian_normalize` | Declared and defined |
-| 174 | `jme_radians_difference_signed` | Declared and defined |
-| 175 | `jme_radians_to_degrees` | Declared and defined |
-| 176 | `jme_rectangular_to_spherical_state` | Declared and defined |
-| 177 | `jme_refract` | Declared and defined |
-| 178 | `jme_refract_extended` | Declared and defined |
-| 179 | `jme_reverse_julian_day` | Declared and defined |
-| 180 | `jme_rise_trans` | Declared and defined |
-| 181 | `jme_rise_trans_true_hor` | Declared and defined |
-| 182 | `jme_set_astro_models` | Declared and defined |
-| 183 | `jme_set_astro_models_checked` | Declared and defined |
-| 184 | `jme_set_delta_t_userdef` | Declared and defined |
-| 185 | `jme_set_ephemeris_path` | Declared and defined |
-| 186 | `jme_set_interpolate_nut` | Declared and defined |
-| 187 | `jme_set_jpl_center_policy` | Declared and defined |
-| 188 | `jme_set_jpl_file` | Declared and defined |
-| 189 | `jme_set_lapse_rate` | Declared and defined |
-| 190 | `jme_set_polar_motion` | Declared and defined |
-| 191 | `jme_set_sidereal_mode` | Declared and defined |
-| 192 | `jme_set_sidereal_mode_checked` | Declared and defined |
-| 193 | `jme_set_tid_acc` | Declared and defined |
-| 194 | `jme_set_topo` | Declared and defined |
-| 195 | `jme_set_topo_checked` | Declared and defined |
-| 196 | `jme_sidereal_time` | Declared and defined |
-| 197 | `jme_sidereal_time0` | Declared and defined |
-| 198 | `jme_sidereal_time_ex` | Declared and defined |
-| 199 | `jme_sol_eclipse_how` | Declared and defined |
-| 200 | `jme_sol_eclipse_when_glob` | Declared and defined |
-| 201 | `jme_sol_eclipse_when_loc` | Declared and defined |
-| 202 | `jme_sol_eclipse_where` | Declared and defined |
-| 203 | `jme_solcross` | Declared and defined |
-| 204 | `jme_solcross_ut` | Declared and defined |
-| 205 | `jme_spherical_angular_separation` | Declared and defined |
-| 206 | `jme_spherical_position_angle` | Declared and defined |
-| 207 | `jme_spherical_to_rectangular_state` | Declared and defined |
-| 208 | `jme_split_degree` | Declared and defined |
-| 209 | `jme_state_add` | Declared and defined |
-| 210 | `jme_state_convert_units` | Declared and defined |
-| 211 | `jme_state_distance` | Declared and defined |
-| 212 | `jme_state_light_time_days` | Declared and defined |
-| 213 | `jme_state_position_velocity_dot` | Declared and defined |
-| 214 | `jme_state_scale` | Declared and defined |
-| 215 | `jme_state_speed` | Declared and defined |
-| 216 | `jme_state_subtract` | Declared and defined |
-| 217 | `jme_time_equ` | Declared and defined |
-| 218 | `jme_time_scale_convert` | Declared and defined |
-| 219 | `jme_time_scale_name` | Declared and defined |
-| 220 | `jme_topo_arcus_visionis` | Declared and defined |
-| 221 | `jme_utc_time_zone` | Declared and defined |
-| 222 | `jme_utc_to_jd` | Declared and defined |
-| 223 | `jme_version` | Declared and defined |
-| 224 | `jme_vis_limit_mag` | Declared and defined |
-| 225 | `jme_vsop87_planet_state` | Declared and defined |
+| 87 | `jme_houses_gauquelin_ex2` | Declared and defined |
+| 88 | `jme_jd_add_seconds` | Declared and defined |
+| 89 | `jme_jd_difference_seconds` | Declared and defined |
+| 90 | `jme_jd_to_utc` | Declared and defined |
+| 91 | `jme_jpl_body_state` | Declared and defined |
+| 92 | `jme_jpl_body_state_naif` | Declared and defined |
+| 93 | `jme_jpl_body_state_native` | Declared and defined |
+| 94 | `jme_jpl_body_state_native_naif` | Declared and defined |
+| 95 | `jme_jpl_body_state_native_split` | Declared and defined |
+| 96 | `jme_jpl_body_state_native_split_naif` | Declared and defined |
+| 97 | `jme_jpl_body_state_order` | Declared and defined |
+| 98 | `jme_jpl_body_state_order_naif` | Declared and defined |
+| 99 | `jme_jpl_body_state_split` | Declared and defined |
+| 100 | `jme_jpl_body_state_split_naif` | Declared and defined |
+| 101 | `jme_jpl_body_state_utc` | Declared and defined |
+| 102 | `jme_jpl_body_state_utc_naif` | Declared and defined |
+| 103 | `jme_jpl_close` | Declared and defined |
+| 104 | `jme_jpl_constant` | Declared and defined |
+| 105 | `jme_jpl_constant_count` | Declared and defined |
+| 106 | `jme_jpl_constant_index` | Declared and defined |
+| 107 | `jme_jpl_constant_string` | Declared and defined |
+| 108 | `jme_jpl_constant_string_vector` | Declared and defined |
+| 109 | `jme_jpl_constant_vector` | Declared and defined |
+| 110 | `jme_jpl_coverage` | Declared and defined |
+| 111 | `jme_jpl_current_file_data` | Declared and defined |
+| 112 | `jme_jpl_ecliptic_state` | Declared and defined |
+| 113 | `jme_jpl_ecliptic_state_naif` | Declared and defined |
+| 114 | `jme_jpl_ecliptic_state_split` | Declared and defined |
+| 115 | `jme_jpl_ecliptic_state_split_naif` | Declared and defined |
+| 116 | `jme_jpl_ecliptic_state_utc` | Declared and defined |
+| 117 | `jme_jpl_ecliptic_state_utc_naif` | Declared and defined |
+| 118 | `jme_jpl_engine_version` | Declared and defined |
+| 119 | `jme_jpl_file` | Declared and defined |
+| 120 | `jme_jpl_file_version` | Declared and defined |
+| 121 | `jme_jpl_id_by_name` | Declared and defined |
+| 122 | `jme_jpl_is_available` | Declared and defined |
+| 123 | `jme_jpl_is_open` | Declared and defined |
+| 124 | `jme_jpl_is_thread_safe` | Declared and defined |
+| 125 | `jme_jpl_max_supported_order` | Declared and defined |
+| 126 | `jme_jpl_name_by_id` | Declared and defined |
+| 127 | `jme_jpl_open` | Declared and defined |
+| 128 | `jme_jpl_open_array` | Declared and defined |
+| 129 | `jme_jpl_orientation_record_count` | Declared and defined |
+| 130 | `jme_jpl_orientation_record_index` | Declared and defined |
+| 131 | `jme_jpl_orientation_state_naif` | Declared and defined |
+| 132 | `jme_jpl_orientation_state_order_naif` | Declared and defined |
+| 133 | `jme_jpl_orientation_state_split_naif` | Declared and defined |
+| 134 | `jme_jpl_orientation_state_utc_naif` | Declared and defined |
+| 135 | `jme_jpl_position_record_count` | Declared and defined |
+| 136 | `jme_jpl_position_record_index` | Declared and defined |
+| 137 | `jme_jpl_prefetch` | Declared and defined |
+| 138 | `jme_jpl_rotational_angular_momentum_state_naif` | Declared and defined |
+| 139 | `jme_jpl_rotational_angular_momentum_state_order_naif` | Declared and defined |
+| 140 | `jme_jpl_rotational_angular_momentum_state_split_naif` | Declared and defined |
+| 141 | `jme_jpl_rotational_angular_momentum_state_utc_naif` | Declared and defined |
+| 142 | `jme_jpl_timescale` | Declared and defined |
+| 143 | `jme_julian_day` | Declared and defined |
+| 144 | `jme_lat_to_lmt` | Declared and defined |
+| 145 | `jme_leap_second_table_info` | Declared and defined |
+| 146 | `jme_library_path` | Declared and defined |
+| 147 | `jme_lmt_to_lat` | Declared and defined |
+| 148 | `jme_lun_eclipse_how` | Declared and defined |
+| 149 | `jme_lun_eclipse_when` | Declared and defined |
+| 150 | `jme_lun_eclipse_when_loc` | Declared and defined |
+| 151 | `jme_lun_occult_when_glob` | Declared and defined |
+| 152 | `jme_lun_occult_when_loc` | Declared and defined |
+| 153 | `jme_lun_occult_where` | Declared and defined |
+| 154 | `jme_matrix_identity` | Declared and defined |
+| 155 | `jme_matrix_multiply` | Declared and defined |
+| 156 | `jme_matrix_rotate_x` | Declared and defined |
+| 157 | `jme_matrix_rotate_y` | Declared and defined |
+| 158 | `jme_matrix_rotate_z` | Declared and defined |
+| 159 | `jme_matrix_transform_state` | Declared and defined |
+| 160 | `jme_meeus_moon_state` | Declared and defined |
+| 161 | `jme_meeus_planet_state` | Declared and defined |
+| 162 | `jme_meeus_sun_state` | Declared and defined |
+| 163 | `jme_mooncross` | Declared and defined |
+| 164 | `jme_mooncross_node` | Declared and defined |
+| 165 | `jme_mooncross_node_ut` | Declared and defined |
+| 166 | `jme_mooncross_ut` | Declared and defined |
+| 167 | `jme_moshier_planet_state` | Declared and defined |
+| 168 | `jme_nod_aps` | Declared and defined |
+| 169 | `jme_nod_aps_ut` | Declared and defined |
+| 170 | `jme_orbit_max_min_true_distance` | Declared and defined |
+| 171 | `jme_pheno` | Declared and defined |
+| 172 | `jme_pheno_ut` | Declared and defined |
+| 173 | `jme_radian_midpoint` | Declared and defined |
+| 174 | `jme_radian_normalize` | Declared and defined |
+| 175 | `jme_radians_difference_signed` | Declared and defined |
+| 176 | `jme_radians_to_degrees` | Declared and defined |
+| 177 | `jme_rectangular_to_spherical_state` | Declared and defined |
+| 178 | `jme_refract` | Declared and defined |
+| 179 | `jme_refract_extended` | Declared and defined |
+| 180 | `jme_reverse_julian_day` | Declared and defined |
+| 181 | `jme_rise_trans` | Declared and defined |
+| 182 | `jme_rise_trans_true_hor` | Declared and defined |
+| 183 | `jme_set_astro_models` | Declared and defined |
+| 184 | `jme_set_astro_models_checked` | Declared and defined |
+| 185 | `jme_set_delta_t_userdef` | Declared and defined |
+| 186 | `jme_set_ephemeris_path` | Declared and defined |
+| 187 | `jme_set_interpolate_nut` | Declared and defined |
+| 188 | `jme_set_jpl_center_policy` | Declared and defined |
+| 189 | `jme_set_jpl_file` | Declared and defined |
+| 190 | `jme_set_lapse_rate` | Declared and defined |
+| 191 | `jme_set_polar_motion` | Declared and defined |
+| 192 | `jme_set_sidereal_mode` | Declared and defined |
+| 193 | `jme_set_sidereal_mode_checked` | Declared and defined |
+| 194 | `jme_set_tid_acc` | Declared and defined |
+| 195 | `jme_set_topo` | Declared and defined |
+| 196 | `jme_set_topo_checked` | Declared and defined |
+| 197 | `jme_sidereal_time` | Declared and defined |
+| 198 | `jme_sidereal_time0` | Declared and defined |
+| 199 | `jme_sidereal_time_ex` | Declared and defined |
+| 200 | `jme_sol_eclipse_how` | Declared and defined |
+| 201 | `jme_sol_eclipse_when_glob` | Declared and defined |
+| 202 | `jme_sol_eclipse_when_loc` | Declared and defined |
+| 203 | `jme_sol_eclipse_where` | Declared and defined |
+| 204 | `jme_solcross` | Declared and defined |
+| 205 | `jme_solcross_ut` | Declared and defined |
+| 206 | `jme_spherical_angular_separation` | Declared and defined |
+| 207 | `jme_spherical_position_angle` | Declared and defined |
+| 208 | `jme_spherical_to_rectangular_state` | Declared and defined |
+| 209 | `jme_split_degree` | Declared and defined |
+| 210 | `jme_state_add` | Declared and defined |
+| 211 | `jme_state_convert_units` | Declared and defined |
+| 212 | `jme_state_distance` | Declared and defined |
+| 213 | `jme_state_light_time_days` | Declared and defined |
+| 214 | `jme_state_position_velocity_dot` | Declared and defined |
+| 215 | `jme_state_scale` | Declared and defined |
+| 216 | `jme_state_speed` | Declared and defined |
+| 217 | `jme_state_subtract` | Declared and defined |
+| 218 | `jme_time_equ` | Declared and defined |
+| 219 | `jme_time_scale_convert` | Declared and defined |
+| 220 | `jme_time_scale_name` | Declared and defined |
+| 221 | `jme_topo_arcus_visionis` | Declared and defined |
+| 222 | `jme_utc_time_zone` | Declared and defined |
+| 223 | `jme_utc_to_jd` | Declared and defined |
+| 224 | `jme_version` | Declared and defined |
+| 225 | `jme_vis_limit_mag` | Declared and defined |
+| 226 | `jme_vsop87_planet_state` | Declared and defined |
 
 ## Current Public Constants
 
-478 public constants. The header include guards `JME_JME_H` and `JME_EXTENDED_H` are not in this list.
+485 public constants. The header include guards `JME_JME_H` and `JME_EXTENDED_H` are not in this list.
 
 | # | Constant | Status |
 |---:|---|---|
@@ -663,125 +664,132 @@ This is a 2.0.0 correction: historical extended IDs overlapped core body IDs and
 | 357 | `JME_HOUSE_APC` | Public constant |
 | 358 | `JME_HOUSE_AZIMUTHAL` | Public constant |
 | 359 | `JME_HOUSE_CAMPANUS` | Public constant |
-| 360 | `JME_HOUSE_EQUAL` | Public constant |
-| 361 | `JME_HOUSE_GAUQUELIN` | Public constant |
-| 362 | `JME_HOUSE_HORIZONTAL` | Public constant |
-| 363 | `JME_HOUSE_KOCH` | Public constant |
-| 364 | `JME_HOUSE_KRUSINSKI` | Public constant |
-| 365 | `JME_HOUSE_MERIDIAN` | Public constant |
-| 366 | `JME_HOUSE_MORINUS` | Public constant |
-| 367 | `JME_HOUSE_PLACIDUS` | Public constant |
-| 368 | `JME_HOUSE_POLICH_PAGE` | Public constant |
-| 369 | `JME_HOUSE_PORPHYRIUS` | Public constant |
-| 370 | `JME_HOUSE_REGIOMONTANUS` | Public constant |
-| 371 | `JME_HOUSE_SUNSHINE` | Public constant |
-| 372 | `JME_HOUSE_VEHLOW_EQUAL` | Public constant |
-| 373 | `JME_HOUSE_WHOLE_SIGN` | Public constant |
-| 374 | `JME_JPL_CENTER_BARYCENTER` | Public constant |
-| 375 | `JME_JPL_CENTER_STRICT` | Public constant |
-| 376 | `JME_JPL_TIMESCALE_TCB` | Public constant |
-| 377 | `JME_JPL_TIMESCALE_TDB` | Public constant |
-| 378 | `JME_JPL_TIMESCALE_UNKNOWN` | Public constant |
-| 379 | `JME_MODEL_BIAS_IAU2000` | Public constant |
-| 380 | `JME_MODEL_BIAS_IAU2006` | Public constant |
-| 381 | `JME_MODEL_BIAS_NONE` | Public constant |
-| 382 | `JME_MODEL_DELTAT_ESPENAK_MEEUS_2006` | Public constant |
-| 383 | `JME_MODEL_DELTAT_MS2004_TABLE1_LINEAR` | Public constant |
-| 384 | `JME_MODEL_DELTAT_STEPHENSON_1997` | Public constant |
-| 385 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2016` | Public constant |
-| 386 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2021` | Public constant |
-| 387 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_1984` | Public constant |
-| 388 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_2004` | Public constant |
-| 389 | `JME_MODEL_NUT_IAU_1980` | Public constant |
-| 390 | `JME_MODEL_NUT_IAU_2000A` | Public constant |
-| 391 | `JME_MODEL_NUT_IAU_2000B` | Public constant |
-| 392 | `JME_MODEL_NUT_IAU_2006A` | Public constant |
-| 393 | `JME_MODEL_OBL_IAU_1980` | Public constant |
-| 394 | `JME_MODEL_OBL_IAU_2000` | Public constant |
-| 395 | `JME_MODEL_OBL_IAU_2006` | Public constant |
-| 396 | `JME_MODEL_PREC_IAU_1976` | Public constant |
-| 397 | `JME_MODEL_PREC_IAU_2000` | Public constant |
-| 398 | `JME_MODEL_PREC_IAU_2006` | Public constant |
-| 399 | `JME_MODEL_PREC_LASKAR_1986` | Public constant |
-| 400 | `JME_MODEL_PREC_VONDRAK_2011` | Public constant |
-| 401 | `JME_MODEL_REVISED_IAU_2000` | Public constant |
-| 402 | `JME_MODEL_REVISED_IAU_2006` | Public constant |
-| 403 | `JME_MODEL_REVISED_PREC_LASKAR` | Public constant |
-| 404 | `JME_MODEL_REVISED_PREC_LIESKE` | Public constant |
-| 405 | `JME_MODEL_REVISED_PREC_VONDRAK` | Public constant |
-| 406 | `JME_MODEL_SIDT_IAU_1976` | Public constant |
-| 407 | `JME_MODEL_SIDT_IAU_2006` | Public constant |
-| 408 | `JME_OK` | Public constant |
-| 409 | `JME_ORIENTATION_RAD_PER_DAY` | Public constant |
-| 410 | `JME_ORIENTATION_RAD_PER_SECOND` | Public constant |
-| 411 | `JME_RISE_ANTI_MERIDIAN_TRANSIT` | Public constant |
-| 412 | `JME_RISE_ASTRONOMICAL_TWILIGHT` | Public constant |
-| 413 | `JME_RISE_CIVIL_TWILIGHT` | Public constant |
-| 414 | `JME_RISE_DISC_BOTTOM` | Public constant |
-| 415 | `JME_RISE_DISC_CENTER` | Public constant |
-| 416 | `JME_RISE_FIXED_DISC_SIZE` | Public constant |
-| 417 | `JME_RISE_HINDU_RISING` | Public constant |
-| 418 | `JME_RISE_MERIDIAN_TRANSIT` | Public constant |
-| 419 | `JME_RISE_NAUTICAL_TWILIGHT` | Public constant |
-| 420 | `JME_RISE_NO_REFRACTION` | Public constant |
-| 421 | `JME_RISE_RISE` | Public constant |
-| 422 | `JME_RISE_SET` | Public constant |
-| 423 | `JME_SECONDS_PER_DAY` | Public constant |
-| 424 | `JME_SIDEREAL_ALDEBARAN_15TAU` | Public constant |
-| 425 | `JME_SIDEREAL_ARYABHATA` | Public constant |
-| 426 | `JME_SIDEREAL_B1950` | Public constant |
-| 427 | `JME_SIDEREAL_BABYL_ETPSC` | Public constant |
-| 428 | `JME_SIDEREAL_BABYL_HUBER` | Public constant |
-| 429 | `JME_SIDEREAL_BABYL_KUGLER1` | Public constant |
-| 430 | `JME_SIDEREAL_BABYL_KUGLER2` | Public constant |
-| 431 | `JME_SIDEREAL_BABYL_KUGLER3` | Public constant |
-| 432 | `JME_SIDEREAL_DELUCE` | Public constant |
-| 433 | `JME_SIDEREAL_FAGAN_BRADLEY` | Public constant |
-| 434 | `JME_SIDEREAL_GALCENT_0SAG` | Public constant |
-| 435 | `JME_SIDEREAL_HIPPARCHOS` | Public constant |
-| 436 | `JME_SIDEREAL_J1900` | Public constant |
-| 437 | `JME_SIDEREAL_J2000` | Public constant |
-| 438 | `JME_SIDEREAL_JN_BHASIN` | Public constant |
-| 439 | `JME_SIDEREAL_KRISHNAMURTI` | Public constant |
-| 440 | `JME_SIDEREAL_LAHIRI` | Public constant |
-| 441 | `JME_SIDEREAL_LAHIRI_ICRC` | Public constant |
-| 442 | `JME_SIDEREAL_RAMAN` | Public constant |
-| 443 | `JME_SIDEREAL_SASSANIAN` | Public constant |
-| 444 | `JME_SIDEREAL_SS_CITRA` | Public constant |
-| 445 | `JME_SIDEREAL_SS_REVATI` | Public constant |
-| 446 | `JME_SIDEREAL_SURYASIDDHANTA` | Public constant |
-| 447 | `JME_SIDEREAL_TRUE_CITRA` | Public constant |
-| 448 | `JME_SIDEREAL_TRUE_MULA` | Public constant |
-| 449 | `JME_SIDEREAL_TRUE_PUSHYA` | Public constant |
-| 450 | `JME_SIDEREAL_TRUE_REVATI` | Public constant |
-| 451 | `JME_SIDEREAL_USER` | Public constant |
-| 452 | `JME_SIDEREAL_USHASHASHI` | Public constant |
-| 453 | `JME_SIDEREAL_YUKTESHWAR` | Public constant |
-| 454 | `JME_SPEED_OF_LIGHT_KM_PER_SEC` | Public constant |
-| 455 | `JME_TIME_DELTAT_AUTOMATIC` | Public constant |
-| 456 | `JME_TIME_SCALE_TAI` | Public constant |
-| 457 | `JME_TIME_SCALE_TCB` | Public constant |
-| 458 | `JME_TIME_SCALE_TCG` | Public constant |
-| 459 | `JME_TIME_SCALE_TDB` | Public constant |
-| 460 | `JME_TIME_SCALE_TT` | Public constant |
-| 461 | `JME_TIME_SCALE_UT1` | Public constant |
-| 462 | `JME_TIME_SCALE_UTC` | Public constant |
-| 463 | `JME_TIME_TIDAL_AUTOMATIC` | Public constant |
-| 464 | `JME_TIME_TIDAL_DE200` | Public constant |
-| 465 | `JME_TIME_TIDAL_DE403` | Public constant |
-| 466 | `JME_TIME_TIDAL_DE404` | Public constant |
-| 467 | `JME_TIME_TIDAL_DE405` | Public constant |
-| 468 | `JME_TIME_TIDAL_DE406` | Public constant |
-| 469 | `JME_TIME_TIDAL_DE421` | Public constant |
-| 470 | `JME_TIME_TIDAL_DE430` | Public constant |
-| 471 | `JME_TIME_TIDAL_DE431` | Public constant |
-| 472 | `JME_TIME_TIDAL_DE441` | Public constant |
-| 473 | `JME_VECTOR_AU_PER_DAY` | Public constant |
-| 474 | `JME_VECTOR_AU_PER_SECOND` | Public constant |
-| 475 | `JME_VECTOR_KM_PER_DAY` | Public constant |
-| 476 | `JME_VECTOR_KM_PER_SECOND` | Public constant |
-| 477 | `JME_VERSION` | Public constant |
-| 478 | `JME_VERSION_ID` | Public constant |
+| 360 | `JME_HOUSE_CARTER` | Public constant |
+| 361 | `JME_HOUSE_EQUAL` | Public constant |
+| 362 | `JME_HOUSE_GAUQUELIN` | Public constant |
+| 363 | `JME_HOUSE_HORIZONTAL` | Public constant |
+| 364 | `JME_HOUSE_KOCH` | Public constant |
+| 365 | `JME_HOUSE_KRUSINSKI` | Public constant |
+| 366 | `JME_HOUSE_MERIDIAN` | Public constant |
+| 367 | `JME_HOUSE_MORINUS` | Public constant |
+| 368 | `JME_HOUSE_PLACIDUS` | Public constant |
+| 369 | `JME_HOUSE_POLICH_PAGE` | Public constant |
+| 370 | `JME_HOUSE_PORPHYRIUS` | Public constant |
+| 371 | `JME_HOUSE_PULLEN_SD` | Public constant |
+| 372 | `JME_HOUSE_PULLEN_SR` | Public constant |
+| 373 | `JME_HOUSE_REGIOMONTANUS` | Public constant |
+| 374 | `JME_HOUSE_SRIPATI` | Public constant |
+| 375 | `JME_HOUSE_SUNSHINE` | Public constant |
+| 376 | `JME_HOUSE_SUNSHINE_MAKRANSKY` | Public constant |
+| 377 | `JME_HOUSE_VEHLOW_EQUAL` | Public constant |
+| 378 | `JME_HOUSE_WHOLE_SIGN` | Public constant |
+| 379 | `JME_JPL_CENTER_BARYCENTER` | Public constant |
+| 380 | `JME_JPL_CENTER_STRICT` | Public constant |
+| 381 | `JME_JPL_TIMESCALE_TCB` | Public constant |
+| 382 | `JME_JPL_TIMESCALE_TDB` | Public constant |
+| 383 | `JME_JPL_TIMESCALE_UNKNOWN` | Public constant |
+| 384 | `JME_MODEL_BIAS_IAU2000` | Public constant |
+| 385 | `JME_MODEL_BIAS_IAU2006` | Public constant |
+| 386 | `JME_MODEL_BIAS_NONE` | Public constant |
+| 387 | `JME_MODEL_DELTAT_ESPENAK_MEEUS_2006` | Public constant |
+| 388 | `JME_MODEL_DELTAT_MS2004_TABLE1_LINEAR` | Public constant |
+| 389 | `JME_MODEL_DELTAT_STEPHENSON_1997` | Public constant |
+| 390 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2016` | Public constant |
+| 391 | `JME_MODEL_DELTAT_STEPHENSON_ETC_2021` | Public constant |
+| 392 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_1984` | Public constant |
+| 393 | `JME_MODEL_DELTAT_STEPHENSON_MORRISON_2004` | Public constant |
+| 394 | `JME_MODEL_NUT_IAU_1980` | Public constant |
+| 395 | `JME_MODEL_NUT_IAU_2000A` | Public constant |
+| 396 | `JME_MODEL_NUT_IAU_2000B` | Public constant |
+| 397 | `JME_MODEL_NUT_IAU_2006A` | Public constant |
+| 398 | `JME_MODEL_OBL_IAU_1980` | Public constant |
+| 399 | `JME_MODEL_OBL_IAU_2000` | Public constant |
+| 400 | `JME_MODEL_OBL_IAU_2006` | Public constant |
+| 401 | `JME_MODEL_PREC_IAU_1976` | Public constant |
+| 402 | `JME_MODEL_PREC_IAU_2000` | Public constant |
+| 403 | `JME_MODEL_PREC_IAU_2006` | Public constant |
+| 404 | `JME_MODEL_PREC_LASKAR_1986` | Public constant |
+| 405 | `JME_MODEL_PREC_VONDRAK_2011` | Public constant |
+| 406 | `JME_MODEL_REVISED_IAU_2000` | Public constant |
+| 407 | `JME_MODEL_REVISED_IAU_2006` | Public constant |
+| 408 | `JME_MODEL_REVISED_PREC_LASKAR` | Public constant |
+| 409 | `JME_MODEL_REVISED_PREC_LIESKE` | Public constant |
+| 410 | `JME_MODEL_REVISED_PREC_VONDRAK` | Public constant |
+| 411 | `JME_MODEL_SIDT_IAU_1976` | Public constant |
+| 412 | `JME_MODEL_SIDT_IAU_2006` | Public constant |
+| 413 | `JME_OK` | Public constant |
+| 414 | `JME_ORIENTATION_RAD_PER_DAY` | Public constant |
+| 415 | `JME_ORIENTATION_RAD_PER_SECOND` | Public constant |
+| 416 | `JME_RISE_ANTI_MERIDIAN_TRANSIT` | Public constant |
+| 417 | `JME_RISE_ASTRONOMICAL_TWILIGHT` | Public constant |
+| 418 | `JME_RISE_CIVIL_TWILIGHT` | Public constant |
+| 419 | `JME_RISE_DISC_BOTTOM` | Public constant |
+| 420 | `JME_RISE_DISC_CENTER` | Public constant |
+| 421 | `JME_RISE_FIXED_DISC_SIZE` | Public constant |
+| 422 | `JME_RISE_HINDU_RISING` | Public constant |
+| 423 | `JME_RISE_MERIDIAN_TRANSIT` | Public constant |
+| 424 | `JME_RISE_NAUTICAL_TWILIGHT` | Public constant |
+| 425 | `JME_RISE_NO_REFRACTION` | Public constant |
+| 426 | `JME_RISE_RISE` | Public constant |
+| 427 | `JME_RISE_SET` | Public constant |
+| 428 | `JME_SECONDS_PER_DAY` | Public constant |
+| 429 | `JME_SIDEREAL_ALDEBARAN_15TAU` | Public constant |
+| 430 | `JME_SIDEREAL_ARYABHATA` | Public constant |
+| 431 | `JME_SIDEREAL_B1950` | Public constant |
+| 432 | `JME_SIDEREAL_BABYL_ETPSC` | Public constant |
+| 433 | `JME_SIDEREAL_BABYL_HUBER` | Public constant |
+| 434 | `JME_SIDEREAL_BABYL_KUGLER1` | Public constant |
+| 435 | `JME_SIDEREAL_BABYL_KUGLER2` | Public constant |
+| 436 | `JME_SIDEREAL_BABYL_KUGLER3` | Public constant |
+| 437 | `JME_SIDEREAL_DELUCE` | Public constant |
+| 438 | `JME_SIDEREAL_ECL_T0` | Public constant |
+| 439 | `JME_SIDEREAL_FAGAN_BRADLEY` | Public constant |
+| 440 | `JME_SIDEREAL_GALCENT_0SAG` | Public constant |
+| 441 | `JME_SIDEREAL_HIPPARCHOS` | Public constant |
+| 442 | `JME_SIDEREAL_J1900` | Public constant |
+| 443 | `JME_SIDEREAL_J2000` | Public constant |
+| 444 | `JME_SIDEREAL_JN_BHASIN` | Public constant |
+| 445 | `JME_SIDEREAL_KRISHNAMURTI` | Public constant |
+| 446 | `JME_SIDEREAL_LAHIRI` | Public constant |
+| 447 | `JME_SIDEREAL_LAHIRI_ICRC` | Public constant |
+| 448 | `JME_SIDEREAL_RAMAN` | Public constant |
+| 449 | `JME_SIDEREAL_SASSANIAN` | Public constant |
+| 450 | `JME_SIDEREAL_SSY_PLANE` | Public constant |
+| 451 | `JME_SIDEREAL_SS_CITRA` | Public constant |
+| 452 | `JME_SIDEREAL_SS_REVATI` | Public constant |
+| 453 | `JME_SIDEREAL_SURYASIDDHANTA` | Public constant |
+| 454 | `JME_SIDEREAL_TRUE_CITRA` | Public constant |
+| 455 | `JME_SIDEREAL_TRUE_MULA` | Public constant |
+| 456 | `JME_SIDEREAL_TRUE_PUSHYA` | Public constant |
+| 457 | `JME_SIDEREAL_TRUE_REVATI` | Public constant |
+| 458 | `JME_SIDEREAL_USER` | Public constant |
+| 459 | `JME_SIDEREAL_USHASHASHI` | Public constant |
+| 460 | `JME_SIDEREAL_YUKTESHWAR` | Public constant |
+| 461 | `JME_SPEED_OF_LIGHT_KM_PER_SEC` | Public constant |
+| 462 | `JME_TIME_DELTAT_AUTOMATIC` | Public constant |
+| 463 | `JME_TIME_SCALE_TAI` | Public constant |
+| 464 | `JME_TIME_SCALE_TCB` | Public constant |
+| 465 | `JME_TIME_SCALE_TCG` | Public constant |
+| 466 | `JME_TIME_SCALE_TDB` | Public constant |
+| 467 | `JME_TIME_SCALE_TT` | Public constant |
+| 468 | `JME_TIME_SCALE_UT1` | Public constant |
+| 469 | `JME_TIME_SCALE_UTC` | Public constant |
+| 470 | `JME_TIME_TIDAL_AUTOMATIC` | Public constant |
+| 471 | `JME_TIME_TIDAL_DE200` | Public constant |
+| 472 | `JME_TIME_TIDAL_DE403` | Public constant |
+| 473 | `JME_TIME_TIDAL_DE404` | Public constant |
+| 474 | `JME_TIME_TIDAL_DE405` | Public constant |
+| 475 | `JME_TIME_TIDAL_DE406` | Public constant |
+| 476 | `JME_TIME_TIDAL_DE421` | Public constant |
+| 477 | `JME_TIME_TIDAL_DE430` | Public constant |
+| 478 | `JME_TIME_TIDAL_DE431` | Public constant |
+| 479 | `JME_TIME_TIDAL_DE441` | Public constant |
+| 480 | `JME_VECTOR_AU_PER_DAY` | Public constant |
+| 481 | `JME_VECTOR_AU_PER_SECOND` | Public constant |
+| 482 | `JME_VECTOR_KM_PER_DAY` | Public constant |
+| 483 | `JME_VECTOR_KM_PER_SECOND` | Public constant |
+| 484 | `JME_VERSION` | Public constant |
+| 485 | `JME_VERSION_ID` | Public constant |
 
 
 ### Reference-epoch sidereal modes
@@ -801,8 +809,16 @@ the 36 Gauquelin sector cusps:
   equal parts of time (a Placidus-type division).
 * Cusps 4, 7, 13, 16, 22, 25, 31 and 34 coincide with Placidus cusps 12,
   11, 9, 8, 6, 5, 3 and 2.
-* `flags` accepts `JME_CALC_NO_NUTATION` and `JME_CALC_SIDEREAL`, as for
-  `jme_houses_ex`.
+* `flags` accepts `JME_CALC_NO_NUTATION`, `JME_CALC_SIDEREAL`, and
+  `JME_CALC_RADIANS`, as for `jme_houses_ex`. `JME_CALC_RADIANS` converts the
+  ecliptic longitudes. ARMC and obliquity stay in degrees.
+* `jme_houses_gauquelin_ex2` also returns 37 cusp speeds and 10 angle speeds,
+  in degrees per day, or radians per day for the ecliptic longitudes when
+  `JME_CALC_RADIANS` is set. Sector speeds are the Placidus-fraction
+  derivative. Ecliptic-of-epoch and solar-system-plane sidereal modes keep
+  the five-point difference of the mapped longitudes.
+* The ARMC entry point has no date, so those two plane frames are not
+  applied there.
 * Polar latitudes, where a semi-arc is undefined, return `JME_ERR`.
 
 The 13-element arrays of `jme_houses*` are unchanged, so

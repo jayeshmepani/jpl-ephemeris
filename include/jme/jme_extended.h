@@ -341,6 +341,11 @@ typedef enum jme_extended_constant {
     JME_HOUSE_SUNSHINE = 327,
     JME_HOUSE_VEHLOW_EQUAL = 328,
     JME_HOUSE_WHOLE_SIGN = 329,
+    JME_HOUSE_PULLEN_SD = 409,
+    JME_HOUSE_PULLEN_SR = 410,
+    JME_HOUSE_SRIPATI = 411,
+    JME_HOUSE_CARTER = 412,
+    JME_HOUSE_SUNSHINE_MAKRANSKY = 413,
     JME_MODEL_BIAS_IAU2000 = 330,
     JME_MODEL_BIAS_IAU2006 = 331,
     JME_MODEL_BIAS_NONE = 332,
@@ -422,7 +427,11 @@ typedef enum jme_extended_constant {
     JME_MODEL_REVISED_PREC_LASKAR = 403,
     JME_MODEL_REVISED_PREC_VONDRAK = 404,
     JME_MODEL_REVISED_PREC_LIESKE = 405,
-    JME_SIDEREAL_LAHIRI_ICRC = 406
+    JME_SIDEREAL_LAHIRI_ICRC = 406,
+    /* Mean ecliptic and equinox of epoch t0. t0 == 0 selects J2000.0. */
+    JME_SIDEREAL_ECL_T0 = 414,
+    /* Solar-system invariable plane (Souami & Souchay 2012). */
+    JME_SIDEREAL_SSY_PLANE = 415
 } jme_extended_constant;
 
 /*

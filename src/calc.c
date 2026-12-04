@@ -1710,18 +1710,38 @@ int internal_rotate_to_output(
     }
 
     if (flags & JME_CALC_SIDEREAL) {
-        double ayan_mean, rot, c, sn, x, y;
-        if (internal_context_ayanamsa(jd_et, &ayan_mean, 0, error) != JME_OK) {
-            return JME_ERR;
+        if (internal_sidereal_plane_active()) {
+            double plane[9];
+            double rotated[6];
+
+            if (internal_sidereal_plane_matrix(jd_et, plane, error) != JME_OK) {
+                return JME_ERR;
+            }
+            if (dpsi_applied != 0.0) {
+                double nut[9];
+
+                jme_matrix_identity(nut);
+                jme_matrix_rotate_z(dpsi_applied * JME_DEG_TO_RAD, nut);
+                jme_matrix_multiply(plane, nut, plane);
+            }
+            jme_matrix_transform_state(plane, v, rotated);
+            for (i = 0; i < 3; i++) {
+                v[i] = rotated[i];
+            }
+        } else {
+            double ayan_mean, rot, c, sn, x, y;
+            if (internal_context_ayanamsa(jd_et, &ayan_mean, 0, error) != JME_OK) {
+                return JME_ERR;
+            }
+            /* lambda_sid = lambda_true - (mean ayanamsa + dpsi) = lambda_mean - mean ayanamsa. */
+            rot = (ayan_mean + dpsi_applied) * JME_DEG_TO_RAD;
+            c = cos(rot);
+            sn = sin(rot);
+            x = v[0];
+            y = v[1];
+            v[0] = c * x + sn * y;
+            v[1] = -sn * x + c * y;
         }
-        /* lambda_sid = lambda_true - (mean ayanamsa + dpsi) = lambda_mean - mean ayanamsa. */
-        rot = (ayan_mean + dpsi_applied) * JME_DEG_TO_RAD;
-        c = cos(rot);
-        sn = sin(rot);
-        x = v[0];
-        y = v[1];
-        v[0] = c * x + sn * y;
-        v[1] = -sn * x + c * y;
     }
 
     for (i = 0; i < 3; i++) {

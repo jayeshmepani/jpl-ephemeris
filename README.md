@@ -36,7 +36,7 @@ Read `docs/POLICIES_AND_NOTICES.md`, `CONTRIBUTING.md`, and `docs/STATUS_AND_DES
 
 ## Native API and reference validation
 
-The current native headers expose **225 public `jme_*` functions** and **478 public `JME_*` constants**. Two additional header names are include guards, not public constants. The PHP and Python bindings target the same native surface; the Dart/Flutter binding exposes the same API through FFI.
+The current native headers expose **226 public `jme_*` functions** and **485 public `JME_*` constants**. Two additional header names are include guards, not public constants. The PHP and Python bindings target the same native surface; the Dart/Flutter binding exposes the same API through FFI.
 
 The project does not claim one universal precision figure. The documented reference fixtures report these maxima for specific calculation families:
 

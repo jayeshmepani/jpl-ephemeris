@@ -3286,6 +3286,558 @@ int main(void)
             fprintf(stderr, "Gauquelin sector accepted null output arguments\n");
             return 1;
         }
+
+        {
+            double pullen[13];
+            double ratio[13];
+            double sripati[13];
+            double carter[13];
+            double porphyry[13];
+            double sunshine[13];
+            double makransky[13];
+            double radians_cusps[13];
+            double radians_speed[13];
+            double radians_angles[10];
+            double radians_angle_speed[10];
+            double tropical[13];
+            double sidereal_cusps[13];
+            double gauquelin[37];
+            double gauquelin_speed[37];
+            double gauquelin_neighbor[4][37];
+            double angles_copy[10];
+            double sun_pos[6];
+            double sidereal_sun[6];
+            const double obliquity = 23.4392911;
+            const double node = 107.0 + 34.0 / 60.0 + 56.17914 / 3600.0;
+            int saved_mode = 0;
+            double saved_t0 = 0.0;
+            double saved_ayan = 0.0;
+            double ayan = 0.0;
+            double ayan_rate = 0.0;
+            double quadrant = 0.0;
+            double worst = 0.0;
+            int cusp_index;
+            int found_narrow = 0;
+
+            if (strcmp(jme_house_system_name(JME_HOUSE_PULLEN_SD), "Pullen sinusoidal delta") != 0 ||
+                strcmp(jme_house_system_name('Q'), "Pullen sinusoidal ratio") != 0 ||
+                strcmp(jme_house_system_name(JME_HOUSE_SRIPATI), "Sripati") != 0 ||
+                strcmp(jme_house_system_name('F'), "Carter poli-equatorial") != 0 ||
+                strcmp(jme_house_system_name(JME_HOUSE_SUNSHINE_MAKRANSKY), "Sunshine Makransky") !=
+                    0) {
+                fprintf(stderr, "new house system name mismatch\n");
+                return 1;
+            }
+
+            if (jme_houses_armc(0.0, 0.0, obliquity, JME_HOUSE_PULLEN_SD, pullen, ascmc) != JME_OK ||
+                jme_houses_armc(0.0, 0.0, obliquity, JME_HOUSE_PORPHYRIUS, porphyry, 0) != JME_OK) {
+                fprintf(stderr, "Pullen delta at latitude 0 failed\n");
+                return 1;
+            }
+            quadrant = jme_degrees_difference(ascmc[0], ascmc[1]);
+            if (fabs(quadrant - 90.0) > 1.0e-8) {
+                fprintf(stderr, "latitude 0 quadrant is not 90 degrees\n");
+                return 1;
+            }
+            for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                int next = cusp_index == 12 ? 1 : cusp_index + 1;
+                if (fabs(jme_degrees_difference_signed(pullen[cusp_index], porphyry[cusp_index])) >
+                        1.0e-9 ||
+                    fabs(jme_degrees_difference(pullen[next], pullen[cusp_index]) - 30.0) > 1.0e-9) {
+                    fprintf(stderr, "Pullen delta at equal quadrants is not Porphyry\n");
+                    return 1;
+                }
+            }
+            if (pullen[1] != ascmc[0] || pullen[10] != ascmc[1]) {
+                fprintf(stderr, "Pullen delta angles are not the Ascendant and MC\n");
+                return 1;
+            }
+
+            {
+                /* Published sinusoidal-delta solution at a 60 degree quadrant. */
+                const double n = (90.0 - 60.0) / 4.0;
+                const double x = (60.0 - 30.0) / 2.0;
+                if (n != 7.5 || x != 15.0 || (x + n) != 22.5 || (x + 3.0 * n) != 37.5 ||
+                    (x + 4.0 * n) != 45.0) {
+                    fprintf(stderr, "Pullen delta 60 degree algebra mismatch\n");
+                    return 1;
+                }
+            }
+            for (cusp_index = 0; cusp_index <= 80 && !found_narrow; cusp_index++) {
+                double try_lat = (double)cusp_index;
+                int armc_step;
+                for (armc_step = 0; armc_step < 360 && !found_narrow; armc_step++) {
+                    double small_q;
+                    if (jme_houses_armc(
+                            (double)armc_step,
+                            try_lat,
+                            obliquity,
+                            JME_HOUSE_PULLEN_SD,
+                            pullen,
+                            ascmc
+                        ) != JME_OK) {
+                        continue;
+                    }
+                    small_q = jme_degrees_difference(ascmc[0], ascmc[1]);
+                    if (small_q > 180.0) {
+                        small_q = 360.0 - small_q;
+                    }
+                    if (fabs(small_q - 60.0) < 0.05) {
+                        double house10 = jme_degrees_difference(pullen[11], pullen[10]);
+                        double house11 = jme_degrees_difference(pullen[12], pullen[11]);
+                        double house12 = jme_degrees_difference(pullen[1], pullen[12]);
+                        double narrow = house10 < house12 ? house10 : house12;
+                        found_narrow = 1;
+                        if (!(house11 < narrow)) {
+                            fprintf(stderr, "Pullen narrow middle house is not the smaller one\n");
+                            return 1;
+                        }
+                    }
+                }
+            }
+            if (!found_narrow) {
+                fprintf(stderr, "no chart with a 60 degree Pullen quadrant\n");
+                return 1;
+            }
+
+            if (jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_PULLEN_SR, ratio, ascmc) !=
+                    JME_OK ||
+                ratio[1] != ascmc[0] || ratio[10] != ascmc[1]) {
+                fprintf(stderr, "Pullen ratio angles mismatch\n");
+                return 1;
+            }
+            {
+                double sum = 0.0;
+                for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                    int next = cusp_index == 12 ? 1 : cusp_index + 1;
+                    sum += jme_degrees_difference(ratio[next], ratio[cusp_index]);
+                }
+                if (fabs(sum - 360.0) > 1.0e-6) {
+                    fprintf(stderr, "Pullen ratio widths do not close the circle\n");
+                    return 1;
+                }
+            }
+            if (jme_houses_armc(0.0, 0.0, obliquity, JME_HOUSE_PULLEN_SR, ratio, ascmc) != JME_OK) {
+                fprintf(stderr, "Pullen ratio at equal quadrants failed\n");
+                return 1;
+            }
+            for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                int next = cusp_index == 12 ? 1 : cusp_index + 1;
+                if (fabs(jme_degrees_difference(ratio[next], ratio[cusp_index]) - 30.0) > 1.0e-8) {
+                    fprintf(stderr, "Pullen ratio at 90 degrees is not 30 degree houses\n");
+                    return 1;
+                }
+            }
+
+            if (jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_SRIPATI, sripati, ascmc) !=
+                    JME_OK ||
+                jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_PORPHYRIUS, porphyry, 0) !=
+                    JME_OK) {
+                fprintf(stderr, "Sripati call failed\n");
+                return 1;
+            }
+            {
+                double mid = jme_degree_normalize(
+                    porphyry[12] + 0.5 * jme_degrees_difference(porphyry[1], porphyry[12])
+                );
+                if (fabs(jme_degrees_difference_signed(sripati[1], mid)) > 1.0e-9) {
+                    fprintf(stderr, "Sripati cusp 1 is not the Porphyry 12/1 midpoint\n");
+                    return 1;
+                }
+            }
+
+            if (jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_CARTER, carter, ascmc) != JME_OK ||
+                fabs(jme_degrees_difference_signed(carter[1], ascmc[0])) > 1.0e-9) {
+                fprintf(stderr, "Carter cusp 1 is not the Ascendant\n");
+                return 1;
+            }
+
+            if (jme_houses_armc(120.0, 0.0, obliquity, JME_HOUSE_APC, pullen, ascmc) != JME_OK ||
+                !finite_values(pullen + 1, 12) ||
+                fabs(jme_degrees_difference_signed(pullen[1], ascmc[0])) > 1.0e-9 ||
+                fabs(jme_degrees_difference_signed(pullen[10], ascmc[1])) > 1.0e-9) {
+                fprintf(stderr, "APC at latitude 0 failed\n");
+                return 1;
+            }
+            if (jme_houses_armc(120.0, 1.0e-8, obliquity, JME_HOUSE_APC, porphyry, 0) != JME_OK) {
+                fprintf(stderr, "APC at a tiny latitude failed\n");
+                return 1;
+            }
+            worst = 0.0;
+            for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                double gap = fabs(jme_degrees_difference_signed(pullen[cusp_index], porphyry[cusp_index]));
+                if (gap > worst) {
+                    worst = gap;
+                }
+            }
+            if (worst > 1.0e-6) {
+                fprintf(stderr, "APC latitude 0 is not continuous (worst %.3e)\n", worst);
+                return 1;
+            }
+
+            ascmc[9] = -18.0;
+            if (jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_SUNSHINE, sunshine, ascmc) !=
+                    JME_OK ||
+                jme_houses_armc(120.0, 51.5, obliquity, JME_HOUSE_SUNSHINE_MAKRANSKY, makransky, ascmc) !=
+                    JME_OK ||
+                fabs(jme_degrees_difference_signed(makransky[1], ascmc[0])) > 1.0e-9 ||
+                fabs(jme_degrees_difference_signed(makransky[10], ascmc[1])) > 1.0e-9) {
+                fprintf(stderr, "Makransky Sunshine angles failed\n");
+                return 1;
+            }
+            ascmc[9] = -23.0;
+            if (jme_houses_armc(210.0, 60.0, obliquity, JME_HOUSE_SUNSHINE, sunshine, ascmc) !=
+                    JME_OK) {
+                fprintf(stderr, "Sunshine diverging chart failed\n");
+                return 1;
+            }
+            ascmc[9] = -23.0;
+            if (jme_houses_armc(
+                    210.0,
+                    60.0,
+                    obliquity,
+                    JME_HOUSE_SUNSHINE_MAKRANSKY,
+                    makransky,
+                    ascmc
+                ) != JME_OK) {
+                fprintf(stderr, "Makransky diverging chart failed\n");
+                return 1;
+            }
+            {
+                int differ = 0;
+                for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                    if (fabs(jme_degrees_difference_signed(
+                            sunshine[cusp_index],
+                            makransky[cusp_index]
+                        )) > 1.0e-4) {
+                        differ = 1;
+                    }
+                }
+                if (!differ) {
+                    fprintf(stderr, "Makransky matched Sunshine where the intersections differ\n");
+                    return 1;
+                }
+            }
+
+            {
+                static const int added_systems[] = {
+                    JME_HOUSE_PULLEN_SD,
+                    JME_HOUSE_PULLEN_SR,
+                    JME_HOUSE_SRIPATI,
+                    JME_HOUSE_CARTER
+                };
+                int added;
+                for (added = 0; added < 4; added++) {
+                    if (jme_houses_ex2(
+                            2451545.0,
+                            0,
+                            51.5,
+                            0.0,
+                            added_systems[added],
+                            pullen,
+                            ascmc,
+                            cusps_speed,
+                            ascmc_speed
+                        ) != JME_OK ||
+                        !ut_cusp_rate_stencil(
+                            2451545.0,
+                            0,
+                            51.5,
+                            0.0,
+                            added_systems[added],
+                            cusps_speed,
+                            1.0e-3,
+                            &worst
+                        ) ||
+                        jme_houses_armc_ex2(
+                            120.0,
+                            51.5,
+                            obliquity,
+                            added_systems[added],
+                            pullen,
+                            ascmc,
+                            cusps_speed,
+                            ascmc_speed
+                        ) != JME_OK ||
+                        !armc_cusp_rate_stencil(
+                            120.0,
+                            51.5,
+                            obliquity,
+                            added_systems[added],
+                            cusps_speed,
+                            1.0e-3,
+                            &worst
+                        )) {
+                        fprintf(
+                            stderr,
+                            "closed-form speed mismatch for house system %d (worst %.3e)\n",
+                            added_systems[added],
+                            worst
+                        );
+                        return 1;
+                    }
+                }
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    0,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_SUNSHINE_MAKRANSKY,
+                    makransky,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK ||
+                !ut_cusp_rate_stencil(
+                    2451545.0,
+                    0,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_SUNSHINE_MAKRANSKY,
+                    cusps_speed,
+                    1.0e-3,
+                    &worst
+                )) {
+                fprintf(stderr, "Makransky speed stencil mismatch (worst %.3e)\n", worst);
+                return 1;
+            }
+
+            if (jme_houses_ex2(
+                    2451545.0,
+                    0,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_EQUAL,
+                    tropical,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK ||
+                jme_houses_ex2(
+                    2451545.0,
+                    JME_CALC_RADIANS,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_EQUAL,
+                    radians_cusps,
+                    radians_angles,
+                    radians_speed,
+                    radians_angle_speed
+                ) != JME_OK) {
+                fprintf(stderr, "radians house speed call failed\n");
+                return 1;
+            }
+            for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                if (fabs(radians_cusps[cusp_index] - jme_degrees_to_radians(tropical[cusp_index])) >
+                        1.0e-12 ||
+                    fabs(radians_speed[cusp_index] - jme_degrees_to_radians(cusps_speed[cusp_index])) >
+                        1.0e-12) {
+                    fprintf(stderr, "radians house output is not the degree value converted\n");
+                    return 1;
+                }
+            }
+            if (radians_angles[6] != ascmc[6] || radians_angles[7] != ascmc[7] ||
+                fabs(radians_angle_speed[0] - jme_degrees_to_radians(ascmc_speed[0])) > 1.0e-12 ||
+                radians_angle_speed[6] != ascmc_speed[6]) {
+                fprintf(stderr, "radians house frame fields changed\n");
+                return 1;
+            }
+
+            if (jme_houses_gauquelin_ex2(
+                    2451545.0,
+                    0,
+                    51.5,
+                    0.0,
+                    gauquelin,
+                    ascmc,
+                    gauquelin_speed,
+                    ascmc_speed,
+                    error
+                ) != JME_OK) {
+                fprintf(stderr, "Gauquelin speed call failed: %s\n", error);
+                return 1;
+            }
+            {
+                static const double step = 1.0e-3;
+                static const double offs[4] = {-2.0, -1.0, 1.0, 2.0};
+                static const double wts[4] = {1.0, -8.0, 8.0, -1.0};
+                int step_index;
+                worst = 0.0;
+                for (step_index = 0; step_index < 4; step_index++) {
+                    if (jme_houses_gauquelin(
+                            2451545.0 + offs[step_index] * step,
+                            0,
+                            51.5,
+                            0.0,
+                            gauquelin_neighbor[step_index],
+                            angles_copy,
+                            error
+                        ) != JME_OK) {
+                        fprintf(stderr, "Gauquelin speed neighbour failed\n");
+                        return 1;
+                    }
+                }
+                for (cusp_index = 1; cusp_index <= 36; cusp_index++) {
+                    double acc = 0.0;
+                    double gap;
+                    for (step_index = 0; step_index < 4; step_index++) {
+                        acc += wts[step_index] *
+                            jme_degrees_difference_signed(
+                                gauquelin_neighbor[step_index][cusp_index],
+                                gauquelin[cusp_index]
+                            );
+                    }
+                    gap = fabs(gauquelin_speed[cusp_index] - acc / (12.0 * step));
+                    if (gap > worst) {
+                        worst = gap;
+                    }
+                }
+                if (worst > 1.0e-3 || gauquelin_speed[1] != ascmc_speed[0] ||
+                    gauquelin_speed[19] != ascmc_speed[0] || gauquelin_speed[10] != ascmc_speed[1] ||
+                    gauquelin_speed[28] != ascmc_speed[1]) {
+                    fprintf(stderr, "Gauquelin sector speed mismatch (worst %.3e)\n", worst);
+                    return 1;
+                }
+            }
+            if (jme_houses_gauquelin(
+                    2451545.0,
+                    JME_CALC_RADIANS,
+                    51.5,
+                    0.0,
+                    gauquelin_neighbor[0],
+                    radians_angles,
+                    error
+                ) != JME_OK ||
+                fabs(gauquelin_neighbor[0][1] - jme_degrees_to_radians(gauquelin[1])) > 1.0e-12 ||
+                radians_angles[6] != ascmc[6]) {
+                fprintf(stderr, "Gauquelin radians output mismatch\n");
+                return 1;
+            }
+
+            jme_get_sidereal_mode(&saved_mode, &saved_t0, &saved_ayan);
+            jme_set_sidereal_mode(JME_SIDEREAL_SSY_PLANE, 0.0, 0.0);
+            if (jme_get_ayanamsa_ex2(
+                    2451545.0,
+                    JME_SIDEREAL_SSY_PLANE,
+                    JME_AYANAMSA_MEAN,
+                    &ayan,
+                    &ayan_rate,
+                    error
+                ) != JME_OK ||
+                fabs(ayan - node) > 1.0e-8 || !(ayan_rate > 0.0)) {
+                fprintf(stderr, "solar-system plane ayanamsa mismatch (%.8f)\n", ayan);
+                jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                return 1;
+            }
+            jme_set_sidereal_mode(JME_SIDEREAL_ECL_T0, 2451545.0, 0.0);
+            if (jme_get_ayanamsa_ex2(
+                    2451545.0,
+                    JME_SIDEREAL_ECL_T0,
+                    JME_AYANAMSA_MEAN,
+                    &ayan,
+                    &ayan_rate,
+                    error
+                ) != JME_OK ||
+                fabs(ayan) > 1.0e-10) {
+                fprintf(stderr, "ecliptic-of-epoch ayanamsa at J2000 is not 0\n");
+                jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                return 1;
+            }
+            {
+                /* House entry points take UT. Step back by Delta-T so TT is J2000.0. */
+                double jd_j2000_ut = 2451545.0;
+                int iter;
+                for (iter = 0; iter < 2; iter++) {
+                    jd_j2000_ut = 2451545.0 - jme_delta_t(jd_j2000_ut) / 86400.0;
+                }
+                if (jme_houses_ex(
+                        jd_j2000_ut,
+                        JME_CALC_NO_NUTATION,
+                        51.5,
+                        0.0,
+                        JME_HOUSE_EQUAL,
+                        tropical,
+                        ascmc
+                    ) != JME_OK ||
+                    jme_houses_ex(
+                        jd_j2000_ut,
+                        JME_CALC_NO_NUTATION | JME_CALC_SIDEREAL,
+                        51.5,
+                        0.0,
+                        JME_HOUSE_EQUAL,
+                        sidereal_cusps,
+                        angles_copy
+                    ) != JME_OK) {
+                    fprintf(stderr, "ecliptic-of-epoch house call failed\n");
+                    jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                    return 1;
+                }
+            }
+            for (cusp_index = 1; cusp_index <= 12; cusp_index++) {
+                if (fabs(jme_degrees_difference_signed(
+                        tropical[cusp_index],
+                        sidereal_cusps[cusp_index]
+                    )) > 1.0e-8) {
+                    fprintf(stderr, "ecliptic-of-epoch houses differ from tropical at J2000\n");
+                    jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                    return 1;
+                }
+            }
+            if (jme_calc(2451545.0, JME_BODY_SUN, JME_CALC_NO_NUTATION, sun_pos, error) != JME_OK ||
+                jme_calc(
+                    2451545.0,
+                    JME_BODY_SUN,
+                    JME_CALC_NO_NUTATION | JME_CALC_SIDEREAL,
+                    sidereal_sun,
+                    error
+                ) != JME_OK ||
+                fabs(jme_degrees_difference_signed(sun_pos[0], sidereal_sun[0])) > 1.0e-8) {
+                fprintf(stderr, "ecliptic-of-epoch solar longitude differs at J2000\n");
+                jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                return 1;
+            }
+            if (jme_get_ayanamsa_ex2(
+                    2451545.0 + 36525.0,
+                    JME_SIDEREAL_ECL_T0,
+                    JME_AYANAMSA_MEAN,
+                    &ayan,
+                    &ayan_rate,
+                    error
+                ) != JME_OK ||
+                ayan < 1.2 || ayan > 1.6 || !(ayan_rate > 3.0e-5 && ayan_rate < 4.5e-5)) {
+                fprintf(stderr, "ecliptic-of-epoch century motion mismatch (%.6f, %.3e)\n", ayan, ayan_rate);
+                jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                return 1;
+            }
+            if (jme_houses_ex2(
+                    2451545.0 + 36525.0,
+                    JME_CALC_SIDEREAL,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_EQUAL,
+                    sidereal_cusps,
+                    ascmc,
+                    cusps_speed,
+                    ascmc_speed
+                ) != JME_OK ||
+                !ut_cusp_rate_stencil(
+                    2451545.0 + 36525.0,
+                    JME_CALC_SIDEREAL,
+                    51.5,
+                    0.0,
+                    JME_HOUSE_EQUAL,
+                    cusps_speed,
+                    1.0e-3,
+                    &worst
+                )) {
+                fprintf(stderr, "ecliptic-of-epoch house speed mismatch (worst %.3e)\n", worst);
+                jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+                return 1;
+            }
+            jme_set_sidereal_mode(saved_mode, saved_t0, saved_ayan);
+        }
     }
 
     {

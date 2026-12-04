@@ -26,7 +26,7 @@
 
 ## Current Design Snapshot
 
-The current public C surface is defined by `include/jme/jme.h` and `include/jme/jme_extended.h`: 225 public `jme_*` functions and 478 public `JME_*` constants.
+The current public C surface is defined by `include/jme/jme.h` and `include/jme/jme_extended.h`: 226 public `jme_*` functions and 485 public `JME_*` constants.
 
 The current `.c` and `.h` source tree contains only project-owned `jme_*` / `JME_*` symbols and independently maintained implementation code. External ephemeris engines may be used for black-box comparison, but not as implementation sources.
 
@@ -59,10 +59,10 @@ Current verified counts from `tests/test_symbol_coverage.ps1`:
 
 | Inventory | Count | Source of truth |
 |---|---:|---|
-| Public `jme_*` functions | 225 | `docs/API_REFERENCE.md`, `include/jme/jme.h`, `include/jme/jme_extended.h` |
-| Public `JME_*` constants | 478 | `docs/API_REFERENCE.md`, `include/jme/jme.h`, `include/jme/jme_extended.h` |
+| Public `jme_*` functions | 226 | `docs/API_REFERENCE.md`, `include/jme/jme.h`, `include/jme/jme_extended.h` |
+| Public `JME_*` constants | 485 | `docs/API_REFERENCE.md`, `include/jme/jme.h`, `include/jme/jme_extended.h` |
 
-`docs/API_REFERENCE.md` is the full 225-function and 478-constant inventory. This file avoids duplicating that complete list so there is only one source of truth.
+`docs/API_REFERENCE.md` is the full 226-function and 485-constant inventory. This file avoids duplicating that complete list so there is only one source of truth.
 
 `docs/VALIDATION_AND_COVERAGE.md` is the live behavior-closure checklist and records function-family closure status.
 
@@ -77,9 +77,9 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tests\test_symbol_coverage.ps1
 Expected current output:
 
 ```text
-jme_functions_total=225
-jme_functions_defined=225
-jme_constants_total=478
+jme_functions_total=226
+jme_functions_defined=226
+jme_constants_total=485
 ```
 
 ## JPL/CALCEPH Layer
@@ -141,7 +141,7 @@ All functions below are implemented in `src/jpl.c`. When `JME_HAVE_CALCEPH` is e
 
 ### JPL Constants Currently Tracked
 
-The complete 478-constant inventory is maintained in `docs/API_REFERENCE.md`.
+The complete 485-constant inventory is maintained in `docs/API_REFERENCE.md`.
 
 JPL-specific constants currently include:
 
@@ -194,7 +194,7 @@ Current native hardening:
 - The adversarial pass found and fixed three API robustness issues: key/value model tokens such as `NUT=IAU2000B` now parse consistently with serialized `jme_get_astro_models` output; unknown body names now return deterministic `"Unknown"` instead of a null string; invalid `jme_house_pos` input now returns `NaN` instead of ambiguous zero.
 - `jme_fixstar*` is closed for the JME-native fixed-star contract: a generated 9,096-entry Bright Star/Yale-derived catalog is used for broad coverage; common-name aliases plus HR/HD/SAO/catalog-name lookup are supported; J2000 true-position coordinates, proper-motion speed output, radians and sidereal behavior, UT wrappers, alternate entry points, magnitude lookup, catalog endpoints, and invalid-input paths are covered. Exact reference catalog-name and black-box parity are still not claimed.
 - The analytical validation suite also checks direct public state production for representative Moshier, VSOP87, and Meeus bodies at J2000 so the stack remains callable as state providers, not just through derived-element paths.
-- `jme_houses_ex2` and `jme_houses_armc_ex2` return cusp and angle speeds in degrees per day and degrees per degree of ARMC. Equal, Vehlow, Whole Sign, Porphyry, Meridian, Morinus, Placidus, Regiomontanus, and Alcabitius cusp speeds are the derivative of the cusp equations in `src/houses.c`. Koch, Krusinski, APC, Campanus, Polich-Page, Horizontal, and Sunshine stay on the five-point central difference. A non-finite closed form keeps that difference. Whole-sign cusps are 0 between tropical sign boundaries and move with the ayanamsa when `JME_CALC_SIDEREAL` is set; exactly on a tropical sign boundary the whole-sign cusp rate is undefined. Angle speeds stay on the five-point difference.
+- `jme_houses_ex2` and `jme_houses_armc_ex2` return cusp and angle speeds in degrees per day and degrees per degree of ARMC. Equal, Vehlow, Whole Sign, Porphyry, Meridian, Morinus, Placidus, Regiomontanus, Alcabitius, Pullen (sinusoidal delta and ratio), Sripati, and Carter cusp speeds are the derivative of the cusp equations in `src/houses.c`. Koch, Krusinski, APC, Campanus, Polich-Page, Horizontal, Sunshine, and Makransky Sunshine stay on the five-point central difference. A non-finite closed form keeps that difference. Whole-sign cusps are 0 between tropical sign boundaries and move with the ayanamsa when `JME_CALC_SIDEREAL` is set; exactly on a tropical sign boundary the whole-sign cusp rate is undefined. Angle speeds stay on the five-point difference. `JME_CALC_RADIANS` on the UT house entry points converts ecliptic longitudes and those speeds after the degree derivative. ARMC, obliquity, and Sun declination stay in degrees. `JME_SIDEREAL_ECL_T0` and `JME_SIDEREAL_SSY_PLANE` map each ecliptic longitude, so their cusp speeds stay on the five-point difference. The ARMC entry points have no date and do not apply those plane frames.
 - `jme_pheno` and `jme_pheno_ut` return phase angle, illuminated fraction, elongation, apparent diameter, magnitude, internal distance fields, light-time, apparent radius, phase defect, and bright-limb position angle.
 - `jme_rise_trans` supports refined rise, set, meridian transit, anti-meridian transit, civil/nautical/astronomical twilight horizons, disc-center horizon handling, and no-refraction mode. The rise/transit altitude path uses the public topocentric equatorial calculation pipeline directly, avoiding mixed-frame rectangular corrections. `JME_RISE_DISC_BOTTOM` and `JME_RISE_HINDU_RISING` are refused with an explicit error because this engine does not provide their limb/depression models; `JME_RISE_FIXED_DISC_SIZE` matches the fixed-horizon search. Contract tests independently recompute returned altitude and hour-angle roots for Sun, Moon, Mars, and Sirius plus invalid/no-event paths.
 - Solar, lunar, and heliocentric longitude crossings plus lunar node crossings refine roots instead of returning coarse scan midpoints.
@@ -211,8 +211,8 @@ Known limits:
 - Global lunar eclipse search/circumstance behavior is closed for JME-native behavior: total, partial, and penumbral eclipse regressions are covered against external known-value maxima/magnitudes, backward search works, non-eclipse instants reject, and null-output paths are tested.
 - Lunar occultations cover planets and fixed stars with a generalised Besselian construction and multi-conjunction searches. Local disappearance/reappearance, inner contacts and maximum at eight sites, and global first/last contact, are certified against independent Skyfield computations (`test_occult_reference`, JPL path); the 2022-12-08 Mars occultation also has global and Los Angeles regressions with null required-output/geopos rejection.
 - Solar eclipse, lunar eclipse, and lunar occultation public entry points now have direct null required-output/geopos rejection tests. This is input-contract hardening, not exact contact/locality closure.
-- Sunshine is implemented for date-aware `jme_houses`/`jme_houses_ex`; ARMC Sunshine is also available when the caller supplies Sun declination in `ascmc[9]`.
-- Gauquelin sector branches by method: ecliptic longitude/latitude semiarc, longitude-only semiarc, disk-center rise/set, and refracted disk-center rise/set, returning fractional sectors; it is contract-tested but not certified against an external reference. The 36 sector cusps (`jme_houses_gauquelin`, `jme_houses_gauquelin_armc`) are certified in `test_houses_reference`: every cusp starts its sector under the hour-angle/semi-arc definition, and the cusps at thirds of a quadrant equal the Placidus cusps.
+- Sunshine is implemented for date-aware `jme_houses`/`jme_houses_ex`; ARMC Sunshine is also available when the caller supplies Sun declination in `ascmc[9]`. Makransky Sunshine uses the same solar arcs and the north-point projection, and chooses the ecliptic intersection nearer the hour-circle longitude. The ARMC path for that system also reads Sun declination from `ascmc[9]`.
+- Gauquelin sector branches by method: ecliptic longitude/latitude semiarc, longitude-only semiarc, disk-center rise/set, and refracted disk-center rise/set, returning fractional sectors; it is contract-tested but not certified against an external reference. The 36 sector cusps (`jme_houses_gauquelin`, `jme_houses_gauquelin_armc`) are certified in `test_houses_reference`: every cusp starts its sector under the hour-angle/semi-arc definition, and the cusps at thirds of a quadrant equal the Placidus cusps. `jme_houses_gauquelin_ex2` speeds are checked against an independent stencil in `test_api_contract`.
 - Heliacal visibility is closed for the current JME-native contract using local twilight, Sun/body altitude, arcus visionis, elongation, apparent magnitude, and an explicit arcus-visionis threshold model. The contract uses $\text{required arcus} = 10.50 + 1.40 \times \text{visual magnitude}$ and $\text{limiting magnitude} = (\text{arcus} - 10.50) / 1.40$; event search evaluates twilight candidates at the required solar depression, revalidates the returned event through `jme_heliacal_pheno_ut`, and rejects unsupported body IDs and null required outputs.
 - Heliacal body selection is now explicit for array-output APIs: unsupported IDs, fractional IDs, node bodies, and null required outputs return errors instead of silently changing the request to Venus. Scalar helpers may still use Venus only when the caller omits `dat_hel` because they return one scalar value and use an internal default.
 - Physical phenomena provide the standard first five phenomenon fields plus extended geometric fields; rotation-axis and central-meridian style physical ephemeris attributes remain open.
@@ -440,7 +440,7 @@ Next certification steps for Meeus:
 
 ## High-Level Public API Status
 
-The project currently has all 225 public `jme_*` functions declared and defined. Some functions are complete utilities or complete JPL-boundary functions. Some are partial high-level algorithms. Some are explicit error-returning contracts.
+The project currently has all 226 public `jme_*` functions declared and defined. Some functions are complete utilities or complete JPL-boundary functions. Some are partial high-level algorithms. Some are explicit error-returning contracts.
 
 Examples of high-level areas whose JME-native contract is implemented but whose independent reference certification remains shallower than the certified families:
 
@@ -483,7 +483,7 @@ Current verified results:
 - normal Linux build with `JME_BUILD_TESTS=ON` and no CALCEPH: `25/25` non-matrix tests passed; the five kernel-reference tests skipped with code 77
 - CALCEPH-enabled Linux runtime subset with real `de440s.bsp`, text constants, binary PCK orientation, version, and angular-momentum fixture files: `3/3` tests passed for `jpl_runtime`, `analytical_validation`, and `extra_contract`
 - `engine_matrix` is a forensic 225-function × 3-engine audit and is intentionally not used as a numeric pass/fail gate
-- symbol coverage: `225/225` functions defined and directly tested, `478` constants tracked
+- symbol coverage: `226/226` functions defined and directly tested, `485` constants tracked
 
 ## Next Work Order
 
@@ -575,8 +575,8 @@ The runner derives the public function inventory directly from:
 
 The expected counts are:
 
-- `225` public functions
-- `478` constants (include guards are not counted)
+- `226` public functions
+- `485` constants (include guards are not counted)
 
 If the discovered counts differ, the runner stops as an infrastructure failure.
 

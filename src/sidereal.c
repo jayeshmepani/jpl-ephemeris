@@ -43,7 +43,9 @@ static const jme_sidereal_name_entry sidereal_names[] = {
     {JME_SIDEREAL_TRUE_REVATI,     "True Revati"                  },
     {JME_SIDEREAL_USER,            "User"                         },
     {JME_SIDEREAL_USHASHASHI,      "Ushashashi"                   },
-    {JME_SIDEREAL_YUKTESHWAR,      "Yukteshwar"                   }
+    {JME_SIDEREAL_YUKTESHWAR,      "Yukteshwar"                   },
+    {JME_SIDEREAL_ECL_T0,          "Ecliptic of epoch"            },
+    {JME_SIDEREAL_SSY_PLANE,       "Solar system plane"           }
 };
 
 /*
@@ -239,6 +241,119 @@ static int ayanamsa_from_j2000_equatorial(
     return JME_OK;
 }
 
+/*
+ * Rotation from the mean ecliptic of date to a sidereal plane.
+ * ECL_T0 is the mean ecliptic and equinox of epoch t0 (t0 == 0 means
+ * J2000.0 TT, JD 2451545.0). SSY_PLANE is the solar-system invariable
+ * plane of Souami & Souchay, Journées 2011, Table 2 (DE405/DE406),
+ * published as A&A 543, A133 (2012): inclination 1°34'43.33124" and
+ * ascending node 107°34'56.17914" on the mean ecliptic of J2000.
+ * sidereal_ayan_t0 is an additional rotation inside that plane.
+ * The matrix uses this library's rotate_x / rotate_z sign.
+ */
+static int sidereal_plane_matrix(double jd_et, int model, double *m, char *error)
+{
+    jme_context *ctx = jme_get_context();
+    double eps_date = 0.0;
+    double eps_target = 0.0;
+    double prec[9];
+    double target_jd;
+    int prec_model = jme_context_precession_model();
+    int obl_model = jme_context_obliquity_model();
+
+    if (m == 0) {
+        jme_set_error(error, "Sidereal plane matrix is required");
+        return JME_ERR;
+    }
+    if (model != JME_SIDEREAL_ECL_T0 && model != JME_SIDEREAL_SSY_PLANE) {
+        jme_set_error(error, "Sidereal mode is not a plane frame");
+        return JME_ERR;
+    }
+    if (jme_get_obliquity(jd_et, obl_model, &eps_date, error) != JME_OK) {
+        return JME_ERR;
+    }
+
+    jme_matrix_identity(m);
+    jme_matrix_rotate_x(-eps_date * JME_DEG_TO_RAD, m);
+
+    if (model == JME_SIDEREAL_ECL_T0) {
+        target_jd = ctx->sidereal_t0 == 0.0 ? 2451545.0 : ctx->sidereal_t0;
+    } else {
+        target_jd = 2451545.0;
+    }
+    if (jme_get_precession_matrix(jd_et, target_jd, prec_model, prec) != JME_OK) {
+        jme_set_error(error, "Precession into the sidereal plane failed");
+        return JME_ERR;
+    }
+    jme_matrix_multiply(prec, m, m);
+    if (jme_get_obliquity(target_jd, obl_model, &eps_target, error) != JME_OK) {
+        return JME_ERR;
+    }
+    jme_matrix_rotate_x(eps_target * JME_DEG_TO_RAD, m);
+
+    if (model == JME_SIDEREAL_SSY_PLANE) {
+        const double incl = (1.0 + 34.0 / 60.0 + 43.33124 / 3600.0) * JME_DEG_TO_RAD;
+        const double node = (107.0 + 34.0 / 60.0 + 56.17914 / 3600.0) * JME_DEG_TO_RAD;
+
+        jme_matrix_rotate_z(node, m);
+        jme_matrix_rotate_x(incl, m);
+    }
+    if (isfinite(ctx->sidereal_ayan_t0) && ctx->sidereal_ayan_t0 != 0.0) {
+        jme_matrix_rotate_z(ctx->sidereal_ayan_t0 * JME_DEG_TO_RAD, m);
+    }
+    return JME_OK;
+}
+
+int internal_sidereal_plane_active(void)
+{
+    int model = jme_get_context()->sidereal_mode;
+
+    return model == JME_SIDEREAL_ECL_T0 || model == JME_SIDEREAL_SSY_PLANE;
+}
+
+int internal_sidereal_plane_matrix(double jd_et, double *m, char *error)
+{
+    return sidereal_plane_matrix(jd_et, jme_get_context()->sidereal_mode, m, error);
+}
+
+int internal_ecliptic_to_sidereal_plane(
+    double jd_et,
+    double lon_deg,
+    double dpsi_deg,
+    double *out_lon,
+    char *error
+)
+{
+    double m[9];
+    double v[6];
+    double out[6];
+    double lon = lon_deg * JME_DEG_TO_RAD;
+
+    if (out_lon == 0) {
+        jme_set_error(error, "Sidereal longitude output is required");
+        return JME_ERR;
+    }
+    if (sidereal_plane_matrix(jd_et, jme_get_context()->sidereal_mode, m, error) != JME_OK) {
+        return JME_ERR;
+    }
+    if (isfinite(dpsi_deg) && dpsi_deg != 0.0) {
+        double nut[9];
+
+        jme_matrix_identity(nut);
+        jme_matrix_rotate_z(dpsi_deg * JME_DEG_TO_RAD, nut);
+        jme_matrix_multiply(m, nut, m);
+    }
+    v[0] = cos(lon);
+    v[1] = sin(lon);
+    v[2] = 0.0;
+    v[3] = 0.0;
+    v[4] = 0.0;
+    v[5] = 0.0;
+    jme_matrix_transform_state(m, v, out);
+    *out_lon = jme_degree_normalize(atan2(out[1], out[0]) / JME_DEG_TO_RAD);
+    return JME_OK;
+}
+
 static int ayanamsa_mean(double jd_et, int model, double *ayan, double *rate, char *error)
 {
     jme_context *ctx = jme_get_context();
@@ -395,6 +510,22 @@ static int ayanamsa_mean(double jd_et, int model, double *ayan, double *rate, ch
             return JME_OK;
         }
         return epoch_model(jd_et, ctx->sidereal_t0, ctx->sidereal_ayan_t0, ayan, rate);
+    case JME_SIDEREAL_ECL_T0:
+    case JME_SIDEREAL_SSY_PLANE: {
+        double plane[9];
+        double origin;
+
+        if (sidereal_plane_matrix(jd_et, model, plane, error) != JME_OK) {
+            return JME_ERR;
+        }
+        /* Tropical longitude of sidereal zero: the preimage of the plane's x axis. */
+        origin = atan2(plane[1], plane[0]) / JME_DEG_TO_RAD;
+        *ayan = jme_degree_normalize(origin);
+        if (rate != 0) {
+            *rate = NAN;
+        }
+        return JME_OK;
+    }
     default:
         jme_set_error(error, "Unsupported ayanamsa model");
         return JME_ERR;

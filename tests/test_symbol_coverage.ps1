@@ -85,8 +85,8 @@ foreach ($bytes in $forbiddenBytes) {
     }
 }
 
-if ($jmeConstants.Count -ne 478) {
-    throw "JME constants count changed: expected 478, found $($jmeConstants.Count)"
+if ($jmeConstants.Count -ne 485) {
+    throw "JME constants count changed: expected 485, found $($jmeConstants.Count)"
 }
 
 Write-Output "jme_functions_total=$($jmeFunctions.Count)"

@@ -29,7 +29,7 @@ def replace_table(doc: str, heading: str, rows: list[str]) -> str:
     pattern = re.compile(
         r"("
         + re.escape(heading)
-        + r"\n\n\| # \| [^\n]+\n\|---:\|---\|---\|\n)(?:\|[^\n]*\n)*"
+        + r"\n(?:.*\n)*?\n\| # \| [^\n]+\n\|---:\|---\|---\|\n)(?:\|[^\n]*\n)*"
     )
     if not pattern.search(doc):
         raise SystemExit(f"table under '{heading}' not found in {DOC_PATH}")

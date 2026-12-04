@@ -29,8 +29,16 @@ publications cited below.
 * `rate`, when requested, is the time derivative of the **mean** ayanamsa
   (degrees per TT day):
   * it is analytic for epoch models;
-  * it is `NAN` for star-anchored models, whose rate the caller can obtain by
-    finite differences of the anchor position.
+  * it is `NAN` inside the model for star-anchored models and for the two
+    plane frames below, and the public call then finite-differences the
+    origin over one day.
+* `ECL_T0` and `SSY_PLANE` are plane frames, not a single ecliptic offset.
+  The number returned by `jme_get_ayanamsa*` is only the tropical longitude
+  of sidereal zero (the preimage of the plane's +x axis). `JME_AYANAMSA_TRUE`
+  still adds nutation in longitude to that scalar. Planet positions and
+  house cusps use the full plane map. Nutation in longitude is removed
+  before that map, in the same way a scalar sidereal mode removes it.
+  `jme_houses_armc` has no date, so it does not apply these two modes.
 
 ### 1.2 Epoch-defined models
 
@@ -128,6 +136,8 @@ sidereal origin oscillate by about $\pm 20''$ over the year.
 | `TRUE_PUSHYA` | $\delta\thinspace \mathrm{Cnc}$ at $106^\circ$; §1.3 | P. V. R. Narasimha Rao, "Introducing Pushya-paksha Ayanamsha" (2013). |
 | `GALCENT_0SAG` | Sgr A* at $240^\circ$ ($0^\circ$ Sag) on the mean ecliptic of date | Position $17^{\mathrm{h}} 45^{\mathrm{m}} 40.0409^{\mathrm{s}}$, $-29^\circ 00' 28.118''$ (J2000/ICRS frame; M. J. Reid & A. Brunthaler, ApJ 616, 872, 2004), rotated by IAU 2006 bias-precession to the mean equator of date, then to the mean ecliptic. See §3 for the proper motion. |
 | `USER` | `jme_set_sidereal_mode(JME_SIDEREAL_USER, t0, ayan_t0)` | §1.2 with the caller's t0 and A(t0). t0 = 0 gives a constant ayanamsa (documented legacy behaviour). |
+| `ECL_T0` | Mean ecliptic and equinox of epoch `t0`. `t0 == 0` selects J2000.0 (JD 2451545.0 TT). `ayan_t0` is an additional rotation inside that plane. | The map is mean equator of date, precession to `t0` with the context precession model, then mean ecliptic of `t0`. This is not the scalar IAU 1976 ayanamsa of §1.2. `t0 == 0` does **not** mean a constant ayanamsa. |
+| `SSY_PLANE` | Solar-system invariable plane. Inclination \(1^\circ 34' 43.33124''\), ascending node \(107^\circ 34' 56.17914''\), on the mean ecliptic and equinox of J2000. | D. Souami & J. Souchay, Journées 2011, Table 2 (DE405/DE406), the same elements as A&A 543, A133 (2012). The plane's inertial orientation is held at those J2000 elements. `ayan_t0` rotates inside the plane. The target epoch is J2000.0. |
 
 ## 3. Known limits and open points
 

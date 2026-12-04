@@ -24,12 +24,12 @@ if ($jmeFunctions.Count -le 0) {
     throw "Expected defined JME function surface, found $($jmeFunctions.Count)"
 }
 
-if ($jmeFunctions.Count -ne 225) {
-    throw "Expected JME function surface = 225, found $($jmeFunctions.Count)"
+if ($jmeFunctions.Count -ne 226) {
+    throw "Expected JME function surface = 226, found $($jmeFunctions.Count)"
 }
 
-if ($jmeConstants.Count -ne 478) {
-    throw "Expected JME constant surface = 478, found $($jmeConstants.Count)"
+if ($jmeConstants.Count -ne 485) {
+    throw "Expected JME constant surface = 485, found $($jmeConstants.Count)"
 }
 
 Write-Output "jme_functions=$($jmeFunctions.Count)"

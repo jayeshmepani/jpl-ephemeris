@@ -391,6 +391,11 @@ int main(void)
     (void)JME_HOUSE_SUNSHINE;
     (void)JME_HOUSE_VEHLOW_EQUAL;
     (void)JME_HOUSE_WHOLE_SIGN;
+    (void)JME_HOUSE_PULLEN_SD;
+    (void)JME_HOUSE_PULLEN_SR;
+    (void)JME_HOUSE_SRIPATI;
+    (void)JME_HOUSE_CARTER;
+    (void)JME_HOUSE_SUNSHINE_MAKRANSKY;
     (void)JME_MODEL_BIAS_IAU2000;
     (void)JME_MODEL_BIAS_IAU2006;
     (void)JME_MODEL_BIAS_NONE;
@@ -471,6 +476,8 @@ int main(void)
     (void)JME_TIME_TIDAL_DE441;
     (void)JME_VERSION_ID;
     (void)JME_SIDEREAL_LAHIRI_ICRC;
+    (void)JME_SIDEREAL_ECL_T0;
+    (void)JME_SIDEREAL_SSY_PLANE;
     (void)JME_TIME_SCALE_UTC;
     (void)JME_TIME_SCALE_UT1;
     (void)JME_TIME_SCALE_TAI;

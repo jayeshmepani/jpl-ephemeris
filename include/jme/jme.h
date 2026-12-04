@@ -157,8 +157,13 @@ jme_house_pos(double armc, double geo_lat, double eps, int house_system, double 
  * Ascendant, [10] = MC, [19] = Descendant, [28] = IC; numbering in the
  * direction of the diurnal motion, as jme_gauquelin_sector()); cusps[0] = 0.
  * ascmc (optional, 10 doubles) as in jme_houses_ex. flags: JME_CALC_NO_NUTATION,
- * JME_CALC_SIDEREAL as in jme_houses_ex. Returns JME_ERR where a semi-arc is
- * undefined (polar latitudes).
+ * JME_CALC_SIDEREAL, and JME_CALC_RADIANS as in jme_houses_ex. Radians convert
+ * ecliptic longitudes and, for ex2, their speeds. ARMC and obliquity stay in
+ * degrees. Ecliptic-of-epoch and solar-system-plane sidereal modes apply on
+ * these UT entry points. The ARMC entry point has no date, so those plane
+ * frames are not applied there. ex2 writes 37 cusp speeds in degrees per day
+ * (or radians per day). Returns JME_ERR where a semi-arc is undefined
+ * (polar latitudes).
  */
 int jme_houses_gauquelin(
     double jd_ut,
@@ -167,6 +172,17 @@ int jme_houses_gauquelin(
     double geo_lon,
     double *cusps,
     double *ascmc,
+    char *error
+);
+int jme_houses_gauquelin_ex2(
+    double jd_ut,
+    int flags,
+    double geo_lat,
+    double geo_lon,
+    double *cusps,
+    double *ascmc,
+    double *cusps_speed,
+    double *ascmc_speed,
     char *error
 );
 int jme_houses_gauquelin_armc(
