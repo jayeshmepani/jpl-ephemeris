@@ -38,10 +38,10 @@ text = (root / "include/jme/jme.h").read_text() + "\n" + (root / "include/jme/jm
 funcs = sorted(set(re.findall(r'(?m)^\s*(?:const\s+char\s*\*\s*|char\s*\*\s*|void\s+|double\s+|int\s+)(jme_[a-zA-Z0-9_]+)\s*\(', text)))
 guards = set(re.findall(r'(?m)^\s*#\s*ifndef\s+(JME_[A-Z0-9_]+_H)\s*$', text))
 constants = sorted(set(re.findall(r'\bJME_[A-Z0-9_]+\b', text)) - guards)
-if len(funcs) != 225:
-    raise SystemExit(f"expected 225 functions, discovered {len(funcs)}")
-if len(constants) != 478:
-    raise SystemExit(f"expected 478 constants, discovered {len(constants)}")
+if len(funcs) != 226:
+    raise SystemExit(f"expected 226 functions, discovered {len(funcs)}")
+if len(constants) != 485:
+    raise SystemExit(f"expected 485 constants, discovered {len(constants)}")
 
 total_funcs = len(funcs)
 only = os.environ.get("JME_MATRIX_ONLY")

@@ -3327,7 +3327,8 @@ int main(void)
 
             if (strcmp(jme_house_system_name(JME_HOUSE_PULLEN_SD), "Pullen sinusoidal delta") !=
                     0 ||
-                strcmp(jme_house_system_name(JME_HOUSE_PULLEN_SR), "Pullen sinusoidal ratio") != 0 ||
+                strcmp(jme_house_system_name(JME_HOUSE_PULLEN_SR), "Pullen sinusoidal ratio") !=
+                    0 ||
                 strcmp(jme_house_system_name(JME_HOUSE_SRIPATI), "Sripati") != 0 ||
                 strcmp(jme_house_system_name(JME_HOUSE_CARTER), "Carter poli-equatorial") != 0 ||
                 strcmp(jme_house_system_name(JME_HOUSE_SUNSHINE_MAKRANSKY), "Sunshine Makransky") !=

@@ -1734,13 +1734,32 @@ static int do_probe(const char *function_name, const char *engine, const char *k
         return 0;
     }
     if (strcmp(function_name, "jme_houses_gauquelin") == 0 ||
-        strcmp(function_name, "jme_houses_gauquelin_armc") == 0) {
+        strcmp(function_name, "jme_houses_gauquelin_armc") == 0 ||
+        strcmp(function_name, "jme_houses_gauquelin_ex2") == 0) {
         double gq[37];
+        double gq_speed[37];
+        double ascmc_speed[10];
         for (i = 0; i < 37; i++) {
             gq[i] = NAN;
+            gq_speed[i] = NAN;
+        }
+        for (i = 0; i < 10; i++) {
+            ascmc_speed[i] = NAN;
         }
         if (strcmp(function_name, "jme_houses_gauquelin") == 0) {
             rc = jme_houses_gauquelin(jd, 0, fx->lat, fx->lon, gq, results2, errbuf);
+        } else if (strcmp(function_name, "jme_houses_gauquelin_ex2") == 0) {
+            rc = jme_houses_gauquelin_ex2(
+                jd,
+                0,
+                fx->lat,
+                fx->lon,
+                gq,
+                results2,
+                gq_speed,
+                ascmc_speed,
+                errbuf
+            );
         } else {
             rc = jme_houses_gauquelin_armc(0.0, fx->lat, 23.4, gq, results2, errbuf);
         }
