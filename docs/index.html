@@ -10440,8 +10440,8 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                     <p class="group-kicker">Function group</p>
                                     <h3 id="group-added-in-1-1-0">Added in 1.1.0</h3>
                                     <p class="group-when">
-                                        These entered in 1.1.0 and stay in 2.1.0. Use them when you need an explicit time scale, a mean or true ayanamsa, Gauquelin sectors, polar motion, or a checked
-                                        setter.
+                                        These entered in 1.1.0 and stay in 2.1.0. jme_houses_gauquelin_ex2 entered in 2.1.0. Use them when you need an explicit time scale, a mean or true ayanamsa, Gauquelin
+                                        sectors, polar motion, or a checked setter.
                                     </p>
                                 </header>
                                 <h4>Time scales</h4>
@@ -10819,6 +10819,70 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                             <li>
                                                 <code>ascmc</code>
                                                 Caller-owned array for the Ascendant, Midheaven, and the other angles this call returns.
+                                            </li>
+                                            <li>
+                                                <code>error</code>
+                                                Caller-owned text buffer. On failure the library writes the reason here.
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="method-returns">
+                                        <span class="field-label">Result</span>
+                                        <p>Returns JME_OK (0) or JME_ERR (-1). On JME_ERR, read error. The output arguments are written as the description says.</p>
+                                    </div>
+                                </article>
+                                <article class="method" id="fn-jme_houses_gauquelin_ex2">
+                                    <h4 class="method-name"><code>jme_houses_gauquelin_ex2</code></h4>
+                                    <p class="method-use">
+                                        <span class="field-label">What it does</span>
+                                        Computes the 36 Gauquelin sector cusps and the speed of each cusp and angle.
+                                    </p>
+                                    <p class="method-when">
+                                        <span class="field-label">When to use it</span>
+                                        Use this when a sector wheel needs how fast the cusps are moving.
+                                    </p>
+                                    <p class="method-where">
+                                        <span class="field-label">Where it fits</span>
+                                        The speed-aware pair of jme_houses_gauquelin. cusps and cusps_speed need 37 numbers. Polar latitudes, where a semi-arc is undefined, return JME_ERR.
+                                    </p>
+                                    <div class="method-signature">
+                                        <span class="field-label">Call</span>
+                                        <code class="syntax-generic">jme_houses_gauquelin_ex2(jd_ut, flags, geo_lat, geo_lon, cusps, ascmc, cusps_speed, ascmc_speed, error)</code>
+                                    </div>
+                                    <div class="method-params">
+                                        <span class="field-label">Arguments</span>
+                                        <ul class="spaced-list">
+                                            <li>
+                                                <code>jd_ut</code>
+                                                Universal Time as a Julian date. Use this when the clock you have is UT.
+                                            </li>
+                                            <li>
+                                                <code>flags</code>
+                                                Flag bits for this call. Pass 0 for the default. The constant group for this family lists the bits.
+                                            </li>
+                                            <li>
+                                                <code>geo_lat</code>
+                                                Geographic latitude in degrees. North is positive.
+                                            </li>
+                                            <li>
+                                                <code>geo_lon</code>
+                                                Geographic longitude in degrees. East is positive.
+                                            </li>
+                                            <li>
+                                                <code>cusps</code>
+                                                Caller-owned cusp array. Twelve-cusp calls use 13 numbers (index 1 to 12). Gauquelin calls use 37 numbers.
+                                            </li>
+                                            <li>
+                                                <code>ascmc</code>
+                                                Caller-owned array for the Ascendant, Midheaven, and the other angles this call returns.
+                                            </li>
+                                            <li>
+                                                <code>cusps_speed</code>
+                                                Caller-owned array for the rate of each cusp. Use the same length as cusps.
+                                            </li>
+                                            <li>
+                                                <code>ascmc_speed</code>
+                                                Caller-owned array for the rate of each angle in ascmc.
                                             </li>
                                             <li>
                                                 <code>error</code>
@@ -13487,7 +13551,7 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                     <h3 id="group-house-systems">House Systems</h3>
                                     <p class="group-when">
                                         Pass one of these as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. JME_HOUSE_GAUQUELIN is not accepted there. Gauquelin sectors use
-                                        jme_houses_gauquelin.
+                                        jme_houses_gauquelin or jme_houses_gauquelin_ex2. Ids 409 through 413 are integers only. A letter does not select them.
                                     </p>
                                 </header>
                                 <table class="data-table">
@@ -13527,7 +13591,7 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                         <tr>
                                             <td><code>JME_HOUSE_GAUQUELIN</code></td>
                                             <td><code>317</code></td>
-                                            <td>Gauquelin sector id. Do not pass it to jme_houses. Call jme_houses_gauquelin, which returns 36 sectors.</td>
+                                            <td>Gauquelin sector id. Do not pass it to jme_houses. Call jme_houses_gauquelin or jme_houses_gauquelin_ex2, which return 36 sectors. The ex2 call also returns sector speeds.</td>
                                         </tr>
                                         <tr>
                                             <td><code>JME_HOUSE_HORIZONTAL</code></td>
@@ -13588,6 +13652,31 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                             <td><code>JME_HOUSE_WHOLE_SIGN</code></td>
                                             <td><code>329</code></td>
                                             <td>Whole-sign houses. Pass it as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_HOUSE_PULLEN_SD</code></td>
+                                            <td><code>409</code></td>
+                                            <td>Pullen sinusoidal delta houses. Pass this integer as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. A letter does not select it.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_HOUSE_PULLEN_SR</code></td>
+                                            <td><code>410</code></td>
+                                            <td>Pullen sinusoidal ratio houses. Pass this integer as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. A letter does not select it.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_HOUSE_SRIPATI</code></td>
+                                            <td><code>411</code></td>
+                                            <td>Sripati houses. Pass this integer as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. A letter does not select it.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_HOUSE_CARTER</code></td>
+                                            <td><code>412</code></td>
+                                            <td>Carter poli-equatorial houses. Pass this integer as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. A letter does not select it.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_HOUSE_SUNSHINE_MAKRANSKY</code></td>
+                                            <td><code>413</code></td>
+                                            <td>Makransky Sunshine houses. Pass this integer as house_system to jme_houses, jme_houses_ex, or jme_houses_ex2. A letter does not select it.</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -14136,6 +14225,21 @@ $jme-&gt;jme_set_ephemeris_path(__DIR__ . '/ephe');</code></pre>
                                             <td>
                                                 Ayanamsa YUKTESHWAR. Pass this to jme_set_sidereal_mode, or to an ayanamsa getter that takes a model, when sidereal longitudes should use this mode. The
                                                 epoch is in AYANAMSA_MODELS.md.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_SIDEREAL_ECL_T0</code></td>
+                                            <td><code>414</code></td>
+                                            <td>
+                                                Sidereal frame for the mean ecliptic and equinox of epoch t0. Pass this to jme_set_sidereal_mode. t0 of 0 selects J2000.0. This id is not a bit flag.
+                                                The frame is in AYANAMSA_MODELS.md.
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><code>JME_SIDEREAL_SSY_PLANE</code></td>
+                                            <td><code>415</code></td>
+                                            <td>
+                                                Sidereal frame for the solar-system invariable plane. Pass this to jme_set_sidereal_mode. The elements are in AYANAMSA_MODELS.md.
                                             </td>
                                         </tr>
                                     </tbody>
